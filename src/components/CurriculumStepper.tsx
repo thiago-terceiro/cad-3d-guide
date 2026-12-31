@@ -160,6 +160,7 @@ export function CurriculumStepper() {
           <div className="mt-4">
             {tab === "mcp" && (
               <CodeBlock
+                key={`${current.step}-mcp-${harness}`}
                 code={current.mcpConfigs[harness]}
                 language={harness === "codex" ? "bash" : "json"}
                 title={HARNESSES.find((h) => h.id === harness)?.configTitle ?? "MCP Config"}
@@ -167,6 +168,7 @@ export function CurriculumStepper() {
             )}
             {tab === "python" && (
               <CodeBlock
+                key={`${current.step}-python-${harness}`}
                 code={current.pythonScript}
                 language="python"
                 title={`step_0${current.step}_pipeline.py`}
@@ -174,6 +176,7 @@ export function CurriculumStepper() {
             )}
             {tab === "prompt" && (
               <CodeBlock
+                key={`${current.step}-prompt-${harness}`}
                 code={current.systemPrompt}
                 language="bash"
                 title={`System Prompt — Step 0${current.step}`}

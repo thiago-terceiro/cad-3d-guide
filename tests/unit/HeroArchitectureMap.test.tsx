@@ -54,7 +54,7 @@ describe("HeroArchitectureMap component", () => {
     const stage5Node = screen.getByRole("button", { name: /STAGE 05 Headless Slicer/i });
     fireEvent.keyDown(stage5Node, { key: " " });
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("drawer-backdrop"));
+    fireEvent.click(screen.getByTestId("modal-backdrop"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

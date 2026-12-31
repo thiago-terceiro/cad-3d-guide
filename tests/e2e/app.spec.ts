@@ -28,12 +28,23 @@ test.describe("Agentic Hardware Lab E2E & Accessibility", () => {
   }) => {
     await page.goto("/");
 
-    // Open Stage 2 node drawer via SVG node card
+    // Open Stage 2 centered modal via SVG node card
     await page.getByRole("button", { name: /STAGE 02 Code-CAD MCP/i }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    const box = await dialog.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    if (box && viewport) {
+      const dialogCenterX = box.x + box.width / 2;
+      expect(Math.abs(dialogCenterX - viewport.width / 2)).toBeLessThan(20);
+      expect(box.x).toBeGreaterThan(20);
+      expect(box.x + box.width).toBeLessThan(viewport.width - 20);
+    }
     await expect(page.getByText(/build123d-mcp@latest/i).first()).toBeVisible();
     await page.getByRole("button", { name: /Close/i }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(dialog).toBeHidden();
 
     // Jump directly to Gate 3 Collision and Auto-Patch Loop via phase pills
     await page.getByRole("button", { name: /03 · Gate 3 Collision/i }).click();
@@ -102,5 +113,42 @@ test.describe("Agentic Hardware Lab E2E & Accessibility", () => {
 
     await page.getByRole("tab", { name: /3\. Modular Desk Cable Organizer/i }).click();
     await expect(page.getByText(/Slot Count/i)).toBeVisible();
+  });
+
+  test("preserves Step 1 Agent Prompt line ordering after switching away and back", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const readRows = () =>
+      page.locator("#curriculum pre code > div").evaluateAll((els) =>
+        els.map((el) => ({
+          text: el.textContent ?? "",
+          y: el.getBoundingClientRect().y,
+        })),
+      );
+
+    await page.getByRole("tab", { name: /Agent Prompt/i }).click();
+    const initialRows = await readRows();
+    expect(initialRows).toHaveLength(6);
+    expect(initialRows[0].text).toContain("You are an autonomous mechanical CAD engineer.");
+    for (let i = 1; i < initialRows.length; i++) {
+      expect(initialRows[i].y).toBeGreaterThan(initialRows[i - 1].y);
+    }
+
+    await page.getByRole("tab", { name: /STEP 02/i }).click();
+    const step2Rows = await readRows();
+    expect(step2Rows).toHaveLength(3);
+
+    await page.getByRole("tab", { name: /STEP 01/i }).click();
+    const returnedRows = await readRows();
+    expect(returnedRows).toHaveLength(6);
+    expect(returnedRows[0].text).toContain("You are an autonomous mechanical CAD engineer.");
+    expect(returnedRows[5].text).toContain(
+      "3. Export .step (for CNC) via export_step(), .stl via export_stl(), and .3mf via Mesher.",
+    );
+    for (let i = 1; i < returnedRows.length; i++) {
+      expect(returnedRows[i].y).toBeGreaterThan(returnedRows[i - 1].y);
+    }
   });
 });

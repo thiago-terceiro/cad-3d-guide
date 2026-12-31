@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
-interface DrawerProps {
+interface ModalProps {
   open: boolean;
   title: string;
   subtitle?: string;
@@ -14,14 +14,15 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
- * Accessible slide-over drawer (WAI-ARIA modal dialog pattern):
+ * Accessible centered modal dialog (WAI-ARIA modal dialog pattern):
+ * - locks background scroll while open and restores it on close
  * - moves focus into the dialog on open and restores it to the trigger on close
  * - traps Tab / Shift+Tab inside the panel
  * - closes on Escape or on a backdrop click
  */
-export function Drawer({ open, title, subtitle, closeLabel, onClose, children }: DrawerProps) {
+export function Modal({ open, title, subtitle, closeLabel, onClose, children }: ModalProps) {
   const titleId = useId();
-  const panelRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -29,6 +30,8 @@ export function Drawer({ open, title, subtitle, closeLabel, onClose, children }:
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -58,6 +61,7 @@ export function Drawer({ open, title, subtitle, closeLabel, onClose, children }:
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
   }, [open]);
@@ -65,21 +69,21 @@ export function Drawer({ open, title, subtitle, closeLabel, onClose, children }:
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <button
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        data-testid="drawer-backdrop"
+        data-testid="modal-backdrop"
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default bg-[#000000]/75 backdrop-blur-xs motion-safe:animate-[fade-in_200ms_ease-out]"
       />
-      <aside
+      <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-full w-full max-w-2xl flex-col border-l border-[#1F2937] bg-[#090D16] shadow-2xl motion-safe:animate-[drawer-in_320ms_cubic-bezier(0.22,1,0.36,1)]"
+        className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#1F2937] bg-[#090D16] shadow-2xl motion-safe:animate-[modal-in_240ms_cubic-bezier(0.22,1,0.36,1)]"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#1F2937] bg-[#111827] px-6 py-4">
           <div>
@@ -105,7 +109,7 @@ export function Drawer({ open, title, subtitle, closeLabel, onClose, children }:
         <section tabIndex={0} aria-label={title} className="flex-1 space-y-6 overflow-y-auto p-6">
           {children}
         </section>
-      </aside>
+      </div>
     </div>
   );
 }

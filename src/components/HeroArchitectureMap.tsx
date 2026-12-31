@@ -19,7 +19,7 @@ import { Badge } from "@/design-system/Badge";
 import { Button } from "@/design-system/Button";
 import { Card } from "@/design-system/Card";
 import { CodeBlock } from "@/design-system/CodeBlock";
-import { Drawer } from "@/design-system/Drawer";
+import { Modal } from "@/design-system/Modal";
 import {
   evaluateTimelineAt,
   FORWARD_EDGE_LABELS,
@@ -1124,12 +1124,12 @@ export function HeroArchitectureMap() {
         </Card>
       </div>
 
-      {/* Node Deep-Dive Drawer */}
-      <Drawer
+      {/* Node Deep-Dive Modal */}
+      <Modal
         open={selectedNode !== null}
         title={selectedNode?.title ?? ""}
         subtitle={selectedNode?.subtitle}
-        closeLabel={t.hero.drawerClose}
+        closeLabel={t.hero.modalClose}
         onClose={() => setSelectedNode(null)}
       >
         {selectedNode && (
@@ -1198,7 +1198,7 @@ export function HeroArchitectureMap() {
             </div>
           </>
         )}
-      </Drawer>
+      </Modal>
     </section>
   );
 }

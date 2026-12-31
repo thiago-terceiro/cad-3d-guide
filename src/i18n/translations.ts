@@ -27,7 +27,7 @@ export interface TranslationDictionary {
     loopStatusCorrecting: string;
     loopStatusPassed: string;
     clickNodeHint: string;
-    drawerClose: string;
+    modalClose: string;
     mcpConfigTitle: string;
     cliSetupTitle: string;
     whyStageTitle: string;
@@ -159,7 +159,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       loopStatusPassed: "ALL GATES PASS — Ready for STEP / STL / G-Code Manufacturing",
       clickNodeHint:
         "Click any stage node to inspect MCP config, CLI setup, and engineering rationale",
-      drawerClose: "Close",
+      modalClose: "Close",
       mcpConfigTitle: "MCP Server Configuration",
       cliSetupTitle: "Headless CLI Setup",
       whyStageTitle: "Why This Stage Exists",
@@ -293,7 +293,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       loopStatusCorrecting: "AUTOCORREÇÃO — Ajustando folga de adendo no Estágio 2...",
       loopStatusPassed: "TODOS OS PORTÕES OK — Pronto para STEP / STL / G-Code",
       clickNodeHint: "Clique em qualquer estágio para ver config MCP, CLI e justificativa técnica",
-      drawerClose: "Fechar",
+      modalClose: "Fechar",
       mcpConfigTitle: "Configuração do Servidor MCP",
       cliSetupTitle: "Instalação CLI Headless",
       whyStageTitle: "Por Que Este Estágio Existe",
@@ -427,7 +427,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       loopStatusCorrecting: "AUTOCORRECCIÓN — Ajustando holgura de adendo en Etapa 2...",
       loopStatusPassed: "TODAS LAS PUERTAS OK — Listo para STEP / STL / G-Code",
       clickNodeHint: "Haz clic en cualquier etapa para ver config MCP, CLI y justificación técnica",
-      drawerClose: "Cerrar",
+      modalClose: "Cerrar",
       mcpConfigTitle: "Configuración del Servidor MCP",
       cliSetupTitle: "Instalación CLI Headless",
       whyStageTitle: "Por Qué Existe Esta Etapa",

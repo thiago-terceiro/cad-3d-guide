@@ -7,7 +7,7 @@ import { Badge } from "@/design-system/Badge";
 import { Button } from "@/design-system/Button";
 import { Card } from "@/design-system/Card";
 import { CodeBlock } from "@/design-system/CodeBlock";
-import { Drawer } from "@/design-system/Drawer";
+import { Modal } from "@/design-system/Modal";
 import { Slider } from "@/design-system/Slider";
 import { I18nProvider, useTranslation } from "@/i18n/I18nContext";
 import { type Locale, translations } from "@/i18n/translations";
@@ -147,13 +147,15 @@ describe("Design System primitives", () => {
     vi.useRealTimers();
   });
 
-  it("traps Tab and Shift+Tab focus inside Drawer", () => {
+  it("traps Tab and Shift+Tab focus inside Modal and locks body scroll", () => {
     const onClose = vi.fn();
-    render(
-      <Drawer open={true} title="Test Drawer" subtitle="SUB" closeLabel="Close" onClose={onClose}>
+    const { unmount } = render(
+      <Modal open={true} title="Test Modal" subtitle="SUB" closeLabel="Close" onClose={onClose}>
         <button type="button">Inner Action</button>
-      </Drawer>,
+      </Modal>,
     );
+
+    expect(document.body.style.overflow).toBe("hidden");
 
     const closeBtn = screen.getByRole("button", { name: "Close" });
     const innerBtn = screen.getByRole("button", { name: "Inner Action" });
@@ -168,5 +170,16 @@ describe("Design System primitives", () => {
     // Tab from last element wraps back to first focusable element
     fireEvent.keyDown(window, { key: "Tab", shiftKey: false });
     expect(document.activeElement).toBe(closeBtn);
+
+    // Backdrop click calls onClose
+    fireEvent.click(screen.getByTestId("modal-backdrop"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Escape calls onClose
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    unmount();
+    expect(document.body.style.overflow).toBe("");
   });
 });

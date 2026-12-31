@@ -127,13 +127,13 @@ export function CodeBlock({
         className={`overflow-auto p-4 font-mono text-xs leading-relaxed text-[#F1F5F9] ${maxHeightClass}`}
       >
         <pre className="m-0">
-          <code>
+          <code className="block w-max min-w-full">
             {lines.map((line, idx) => (
-              <div key={idx} className="table-row">
-                <span className="table-cell select-none pr-4 text-right text-[#94A3B8]">
+              <div key={idx} className="flex items-start">
+                <span className="w-8 shrink-0 select-none pr-4 text-right tabular-nums text-[#94A3B8]">
                   {idx + 1}
                 </span>
-                <span className="table-cell whitespace-pre">
+                <span className="whitespace-pre">
                   {language === "python" ? highlightPythonLine(line) : line}
                 </span>
               </div>
