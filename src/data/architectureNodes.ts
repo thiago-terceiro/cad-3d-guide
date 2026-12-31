@@ -39,12 +39,12 @@ export const architectureNodes: ArchitectureNodeData[] = [
     latencyBudget: "~1.2s AST synth",
     liveMetricDefault: "AST: 64 params · 0 GUI",
     verificationChecks: [
-      "Strict Python typing & deterministic seed constraints",
+      "Strict Python typing & explicit parametric constraints",
       "Parametric variables isolated for automated mutation",
       "Zero binary CAD blobs — 100% git-diffable source",
     ],
     summary:
-      "The agentic coding harness translates high-level mechanical requirements (loads, tolerances, print orientation) into deterministic Python scripts and invokes MCP tools in a tight feedback loop.",
+      "The agentic coding harness translates high-level mechanical requirements (loads, tolerances, print orientation) into parametric Python scripts and invokes MCP tools in a tight feedback loop.",
     whyStageExists:
       "Traditional GUI CAD (SolidWorks, Fusion 360) locks design intent behind mouse clicks and proprietary binary files. By starting in an AI coding harness, geometry becomes version-controlled Python code that can be diffed, parameterized, and automatically verified by unit tests.",
     mcpConfig: `{
@@ -88,12 +88,12 @@ uv tool run --python 3.12 build123d-mcp@latest --help`,
     liveMetricDefault: "B-Rep: 14.8 cm³ · STEP",
     liveMetricFixed: "Patched: +0.25mm root",
     verificationChecks: [
-      "Exact analytic NURBS / B-Rep solid synthesis via OCCT",
+      "Exact analytical & NURBS B-Rep solid synthesis via OCCT",
       "Automatic fillet & chamfer topological edge resolution",
-      "Dual export: ISO-10303 STEP for CNC + binary STL/3MF",
+      "Dual export: ISO-10303 STEP for CNC + STL / 3MF (via Mesher)",
     ],
     summary:
-      "Executes pure-Python build123d scripts on top of OpenCascade (OCCT) to synthesize exact mathematical B-Rep solids, exporting watertight STEP, STL, and 3MF artifacts.",
+      "Executes pure-Python build123d scripts on top of OpenCascade (OCCT) to synthesize exact mathematical B-Rep solids, exporting watertight STEP, BREP, STL, and 3MF artifacts.",
     whyStageExists:
       "LLMs hallucinate when generating raw triangle meshes (.obj/.stl) directly. Code-CAD MCP constrains the agent to high-level parametric Python primitives (BuildPart, RegularPolygon, extrude, fillet) backed by a real industrial CAD kernel (OCCT).",
     mcpConfig: `{
@@ -121,7 +121,7 @@ uv add build123d ocp-vscode pytest`,
       {
         name: "CadQuery",
         tradeoff:
-          "Also wraps OCCT in Python; build123d improves on it with cleaner context-manager syntax (with BuildPart():) that LLMs write with fewer fluent-chaining bugs.",
+          "Also wraps OCCT in Python; build123d offers explicit context-manager (`with BuildPart():`) and stateless Algebra modes that reduce fragile chain-state errors.",
       },
       {
         name: "FreeCAD MCP",
@@ -151,22 +151,19 @@ uv add build123d ocp-vscode pytest`,
       "Multimodal 4-view orthographic PNG VLM defect inspection",
     ],
     summary:
-      "Renders orthographic Iso, Top, Front, and Right PNGs for multimodal VLM inspection while running automated B-Rep manifold, interference, and clearance assertions.",
+      "Calls build123d-mcp tools (`execute`, `render_view`, `measure`, `clearance`, `analyze_printability`) to render orthographic PNGs for VLM inspection and run automated B-Rep manifold, interference, and clearance assertions.",
     whyStageExists:
       "Code that compiles without Python exceptions can still produce physically broken geometry (floating bosses, self-intersecting gear teeth, blocked bolt holes). The Visual & Topological Gate catches geometric defects—like -0.42mm gear tooth interference—and forces the agent back to Stage 2 before wasting simulation or printer time.",
     mcpConfig: `{
   "mcpServers": {
     "build123d": {
       "command": "uv",
-      "args": ["tool", "run", "--python", "3.12", "build123d-mcp@latest"],
-      "env": {
-        "CAD_RENDER_VIEWS": "iso,top,front,right",
-        "CAD_CHECK_WATERTIGHT": "true"
-      }
+      "args": ["tool", "run", "--python", "3.12", "build123d-mcp@latest"]
     }
   }
 }`,
-    cliSetup: `# Run headless B-Rep topological & interference check
+    cliSetup: `# In build123d-mcp, invoke render_view, measure, clearance, and analyze_printability
+# Or run headless B-Rep topological & interference assertions directly:
 uv run pytest tests/test_topology.py -v
 # Checks: solid.is_valid(), volume > 0, clearance >= 0.2mm`,
     alternatives: [
@@ -194,7 +191,7 @@ uv run pytest tests/test_topology.py -v
     inputArtifact: "assembly.xml · mesh.inp",
     outputArtifact: "Stress & Torque Report",
     latencyBudget: "~1.4s FEM + 500Hz sim",
-    liveMetricDefault: "SF: 2.84x · 29.0 MPa",
+    liveMetricDefault: "SF: 2.62x · 29.0 MPa",
     verificationChecks: [
       "MuJoCo 500Hz rigid-body gear train transmission & backlash test",
       "CalculiX tetrahedral FEM von Mises peak stress < yield / 2.0",
@@ -206,17 +203,19 @@ uv run pytest tests/test_topology.py -v
       "A watertight gear or bracket might still strip teeth under motor torque or snap under payload. Running MuJoCo/Genesis and CalculiX in headless pytest turns mechanical performance into deterministic pass/fail assertions.",
     mcpConfig: `{
   "mcpServers": {
-    "freecad-fem": {
-      "command": "uv",
-      "args": ["tool", "run", "--python", "3.12", "freecad-mcp@latest", "--headless"]
+    "freecad": {
+      "command": "uvx",
+      "args": ["freecad-mcp", "--only-text-feedback"]
     }
   }
 }`,
-    cliSetup: `# Install headless physics & FEA verification stack
+    cliSetup: `# Install headless physics verification stack
 uv add mujoco numpy pytest
 # CalculiX (ccx) via system package manager or conda-forge
 # Ubuntu/WSL: sudo apt-get install calculix-ccx
-uv run pytest tests/test_planetary_kinematics.py`,
+uv run pytest tests/test_planetary_kinematics.py
+# Headless FreeCAD FEM + CalculiX batch run:
+freecadcmd scripts/run_calculix_fea.py`,
     alternatives: [
       {
         name: "PyBullet / Gazebo",
@@ -249,7 +248,7 @@ uv run pytest tests/test_planetary_kinematics.py`,
       "Gyroid infill mass, print duration & G-code checksum verified",
     ],
     summary:
-      "Invokes PrusaSlicer or OrcaSlicer via CLI to slice the verified STL/3MF into machine G-code and parses filament mass, print duration, support volume, and >45° overhang warnings.",
+      "Invokes PrusaSlicer (`--export-gcode`) or OrcaSlicer (`--slice` / `--export-statistics`) via CLI + wrapper script to generate machine G-code and extract filament mass, print duration, support volume, and >45° overhang warnings.",
     whyStageExists:
       "A part that passes FEA can still be unprintable due to unsupported 60° overhangs, thin walls thinner than a 0.4mm nozzle, or excessive support waste. Headless slicing closes the DFM loop automatically.",
     mcpConfig: `{

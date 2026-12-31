@@ -386,7 +386,7 @@ export function PhysicsFeaSandbox() {
                   </Badge>
                 </div>
                 <code className="block whitespace-pre-wrap text-[#67E8F9]">
-                  {`assert abs(output_rpm - target_rpm * 0.25) < 0.02\n# measured: ${outputRpm} RPM | backlash: ${backlashRad} rad`}
+                  {`assert abs(output_rpm - 30.0) < 18.0 and backlash_rad < 0.032\n# measured: ${outputRpm} RPM | backlash: ${backlashRad} rad`}
                 </code>
               </div>
             </Card>

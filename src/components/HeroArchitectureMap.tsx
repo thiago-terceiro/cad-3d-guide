@@ -874,7 +874,7 @@ export function HeroArchitectureMap() {
                       x="-84"
                       y="46"
                       textAnchor="start"
-                      className="fill-[#94A3B8] font-mono text-[9.5px]"
+                      className="fill-[#94A3B8] font-mono text-[9px]"
                     >
                       {node.protocol}
                     </text>
@@ -882,9 +882,9 @@ export function HeroArchitectureMap() {
                       x="84"
                       y="46"
                       textAnchor="end"
-                      className="fill-[#CBD5E1] font-mono text-[9.5px] font-medium"
+                      className="fill-[#CBD5E1] font-mono text-[9px] font-medium"
                     >
-                      Click for MCP/CLI
+                      MCP / CLI →
                     </text>
                     {/* Bottom Execution Progress Track */}
                     <rect x="-86" y="58" width="172" height="6" rx="3" fill="#1E293B" />
@@ -1170,7 +1170,7 @@ export function HeroArchitectureMap() {
               <h3 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#67E8F9]">
                 {t.hero.mcpConfigTitle}
               </h3>
-              <CodeBlock code={selectedNode.mcpConfig} language="json" title=".mcp.json" />
+              <CodeBlock code={selectedNode.mcpConfig} language="json" title="MCP Config (JSON)" />
             </div>
 
             <div>

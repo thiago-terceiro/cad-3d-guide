@@ -55,11 +55,12 @@ args = ["tool", "run", "--python", "3.12", "build123d-mcp@latest"]`,
     },
     pythonScript: `# Verify local build123d + OpenCascade installation
 # Run: uv run --python 3.12 python verify_env.py
-from build123d import Box, export_step, export_stl
+from build123d import Box, BuildPart, export_step, export_stl
 
-with Box(20, 20, 10) as cube:
-    pass
+with BuildPart() as part:
+    Box(20, 20, 10)
 
+cube = part.part
 assert cube.is_valid(), "B-Rep solid failed manifold check!"
 print(f"Volume: {cube.volume:.2f} mm^3")
 export_step(cube, "build/smoke_test.step")
@@ -69,7 +70,7 @@ Always write parametric build123d Python scripts using BuildPart() and BuildSket
 Never hand-edit STL triangles. After generating geometry:
 1. Verify solid.is_valid() == True and check bounding box dimensions.
 2. Render 4 orthographic views (Iso, Top, Front, Right) via build123d-mcp.
-3. Export both .step (for CNC) and .stl/.3mf (for 3D printing).`,
+3. Export .step (for CNC) via export_step(), .stl via export_stl(), and .3mf via Mesher.`,
   },
   {
     step: 2,
@@ -78,37 +79,39 @@ Never hand-edit STL triangles. After generating geometry:
     objective:
       "Parameterize gear tooth count, bore diameter, wall thickness, and stress-relieving fillets so dimensions can be mutated programmatically.",
     mcpConfigs: {
-      claude: `// Invoke build123d-mcp execute_cad_script tool
-{
-  "tool": "execute_cad_script",
-  "arguments": {
-    "script_path": "cad/planetary_gear.py",
-    "export_formats": ["step", "stl", "3mf"]
-  }
-}`,
-      cursor: `// Cursor MCP tool call contract
+      claude: `// Illustrative MCP tool call (build123d-mcp \`execute\`)
 {
   "server": "build123d",
-  "tool": "execute_cad_script",
-  "arguments": { "script_path": "cad/planetary_gear.py" }
+  "tool": "execute",
+  "arguments": {
+    "code": "exec(open('cad/planetary_gear.py').read())"
+  }
+}`,
+      cursor: `// Illustrative MCP tool call (build123d-mcp \`execute\`)
+{
+  "server": "build123d",
+  "tool": "execute",
+  "arguments": {
+    "code": "exec(open('cad/planetary_gear.py').read())"
+  }
 }`,
       codex: `# Run parametric build directly in Codex sandbox
 uv run --python 3.12 python cad/planetary_gear.py --teeth 24 --bore 8.0`,
-      antigravity: `// Antigravity MCP call to build123d
+      antigravity: `// Illustrative MCP tool call (build123d-mcp \`execute\`)
 {
   "server": "build123d",
-  "tool": "execute_cad_script",
+  "tool": "execute",
   "arguments": {
-    "script_path": "cad/planetary_gear.py",
-    "check_manifold": true
+    "code": "exec(open('cad/planetary_gear.py').read())"
   }
 }`,
     },
     pythonScript: `from build123d import (
-    BuildPart, BuildSketch, RegularPolygon, Circle,
+    Axis, BuildPart, BuildSketch, RegularPolygon, Circle,
     Mode, extrude, fillet, export_step, export_stl
 )
 
+# Simplified polygonal gear blank (use bd_warehouse or involute profile for real gear teeth)
 TEETH = 24
 MODULE = 1.5
 BORE_DIA = 8.0
@@ -122,7 +125,7 @@ with BuildPart() as gear:
         RegularPolygon(radius=pitch_r + MODULE, side_count=TEETH)
         Circle(radius=BORE_DIA / 2.0, mode=Mode.SUBTRACT)
     extrude(amount=THICKNESS)
-    fillet(gear.edges().filter_by(lambda e: e.length > 2.0), radius=FILLET_R)
+    fillet(gear.edges().filter_by(Axis.Z), radius=FILLET_R)
 
 assert gear.part.is_valid(), "Gear B-Rep must be watertight"
 export_step(gear.part, "build/gear.step")
@@ -138,32 +141,25 @@ Assert solid.is_valid() and print exact volume (cm^3) and center of mass.`,
     objective:
       "Prevent blind CAD hallucinations by rendering Iso/Top/Front/Right PNGs for VLM inspection and asserting zero tooth interference.",
     mcpConfigs: {
-      claude: `// Render 4 orthographic views for Claude vision inspection
+      claude: `// Illustrative MCP tool calls (build123d-mcp \`render_view\` & \`clearance\`)
 {
   "server": "build123d",
-  "tool": "render_orthographic_views",
-  "arguments": {
-    "part_path": "build/gear.step",
-    "views": ["iso", "top", "front", "right"],
-    "resolution": [1024, 1024]
-  }
+  "tool": "render_view",
+  "arguments": { "view": "iso", "format": "png" }
 }`,
-      cursor: `// Cursor visual gate tool call
+      cursor: `// Illustrative MCP tool call (build123d-mcp \`render_view\`)
 {
   "server": "build123d",
-  "tool": "render_orthographic_views",
-  "arguments": { "part_path": "build/gear.step" }
+  "tool": "render_view",
+  "arguments": { "view": "top", "format": "png" }
 }`,
       codex: `# Headless render + B-Rep interference check
 uv run python scripts/visual_gate.py --step build/gear.step --min-clearance 0.25`,
-      antigravity: `// Antigravity visual + topological gate
+      antigravity: `// Illustrative MCP tool call (build123d-mcp \`clearance\`)
 {
   "server": "build123d",
-  "tool": "render_orthographic_views",
-  "arguments": {
-    "part_path": "build/gear.step",
-    "check_interference": true
-  }
+  "tool": "clearance",
+  "arguments": { "part_a": "sun_gear", "part_b": "planet_gear" }
 }`,
     },
     pythonScript: `import pytest
@@ -191,32 +187,32 @@ do NOT proceed to physics or slicing. Loop back to Stage 2, increase backlash/ad
     objective:
       "Wrap the verified STL meshes in an MJCF/URDF model and run headless MuJoCo + CalculiX pytest assertions.",
     mcpConfigs: {
-      claude: `// FreeCAD FEM / MuJoCo verification MCP
+      claude: `// Project .mcp.json (or use \`freecadcmd\` for headless batch FEM)
 {
   "mcpServers": {
-    "freecad-fem": {
-      "command": "uv",
-      "args": ["tool", "run", "--python", "3.12", "freecad-mcp@latest", "--headless"]
+    "freecad": {
+      "command": "uvx",
+      "args": ["freecad-mcp", "--only-text-feedback"]
     }
   }
 }`,
-      cursor: `// .cursor/mcp.json for Physics/FEA
+      cursor: `// .cursor/mcp.json for Physics/FEA (use \`freecadcmd\` for headless batch FEM)
 {
   "mcpServers": {
-    "freecad-fem": {
-      "command": "uv",
-      "args": ["tool", "run", "--python", "3.12", "freecad-mcp@latest", "--headless"]
+    "freecad": {
+      "command": "uvx",
+      "args": ["freecad-mcp", "--only-text-feedback"]
     }
   }
 }`,
       codex: `# Run headless MuJoCo kinematics suite
 uv run pytest tests/test_planetary_kinematics.py -v`,
-      antigravity: `// Antigravity headless physics verification
+      antigravity: `// Antigravity MCP config (use \`freecadcmd\` for headless batch FEM)
 {
   "mcpServers": {
-    "freecad-fem": {
-      "command": "uv",
-      "args": ["tool", "run", "--python", "3.12", "freecad-mcp@latest", "--headless"]
+    "freecad": {
+      "command": "uvx",
+      "args": ["freecad-mcp", "--only-text-feedback"]
     }
   }
 }`,
@@ -228,17 +224,18 @@ def test_planetary_reduction_ratio():
     model = mujoco.MjModel.from_xml_path("sim/planetary_assembly.xml")
     data = mujoco.MjData(model)
 
-    target_rpm = 120.0
     data.ctrl[0] = 2.4  # Motor torque (N*m)
 
     for _ in range(2000):
         mujoco.mj_step(model, data)
 
-    output_rpm = (data.qvel[1] * 60.0) / (2.0 * np.pi)
+    sun_rpm = (data.qvel[0] * 60.0) / (2.0 * np.pi)
+    carrier_rpm = (data.qvel[1] * 60.0) / (2.0 * np.pi)
+    measured_ratio = abs(sun_rpm / carrier_rpm)
     # 4:1 planetary reduction assertion
-    assert abs(output_rpm - target_rpm * 0.25) < 0.02, f"Ratio drift: {output_rpm:.3f}"`,
+    assert abs(measured_ratio - 4.0) < 0.02, f"Ratio drift: {measured_ratio:.3f}"`,
     systemPrompt: `Wrap build/gear.stl into sim/planetary_assembly.xml with accurate inertia tensors.
-Run headless MuJoCo for 2000 steps and assert abs(output_rpm - target_rpm * 0.25) < 0.02.
+Run headless MuJoCo for 2000 steps and assert abs(measured_ratio - 4.0) < 0.02.
 Then run CalculiX FEA under 250N load and confirm Safety Factor >= 2.0 for PETG.`,
   },
   {
@@ -281,7 +278,9 @@ prusa-slicer --export-gcode --layer-height 0.2 --fill-density 25% build/gear.stl
     pythonScript: `import subprocess
 import json
 import re
+from pathlib import Path
 
+# Note: OrcaSlicer alternatively exports JSON directly via --export-statistics
 cmd = [
     "prusa-slicer", "--export-gcode",
     "--layer-height", "0.2",
@@ -292,8 +291,9 @@ cmd = [
 ]
 subprocess.run(cmd, check=True)
 
-gcode = open("build/gear.gcode", "r", encoding="utf-8").read()
-filament_g = float(re.search(r"filament used \\[g\\] = ([\\d.]+)", gcode).group(1))
+gcode = Path("build/gear.gcode").read_text(encoding="utf-8")
+match = re.search(r"filament used \\[g\\] = ([\\d.]+)", gcode)
+filament_g = float(match.group(1)) if match else None
 print(json.dumps({"filament_g": filament_g, "status": "PRINT_READY"}))`,
     systemPrompt: `Run prusa-slicer --export-gcode --layer-height 0.2 --fill-density 25% on build/gear.stl.
 Parse the G-code metadata into JSON. If overhang_defects > 0 or support_volume_cm3 > 5.0,

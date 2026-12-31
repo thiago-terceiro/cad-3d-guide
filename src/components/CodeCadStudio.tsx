@@ -55,6 +55,7 @@ export function CodeCadStudio() {
     Circle, Mode, extrude, fillet, export_step, export_stl
 )
 
+# Simplified polygonal gear blank (use bd_warehouse for involute teeth)
 # Parametric Hardware Variables (Live Mutated)
 TOOTH_COUNT = ${params.toothCount}
 MODULE_MM = 1.6

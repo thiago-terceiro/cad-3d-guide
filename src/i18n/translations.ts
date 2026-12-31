@@ -158,9 +158,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
       loopStatusCorrecting: "SELF-CORRECTING — Adjusting addendum clearance in Stage 2...",
       loopStatusPassed: "ALL GATES PASS — Ready for STEP / STL / G-Code Manufacturing",
       clickNodeHint:
-        "Click any stage node to inspect .mcp.json, CLI setup, and engineering rationale",
+        "Click any stage node to inspect MCP config, CLI setup, and engineering rationale",
       drawerClose: "Close",
-      mcpConfigTitle: "MCP Server Configuration (.mcp.json)",
+      mcpConfigTitle: "MCP Server Configuration",
       cliSetupTitle: "Headless CLI Setup",
       whyStageTitle: "Why This Stage Exists",
       alternativesTitle: "Alternatives & Trade-offs",
@@ -171,7 +171,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       scrubberLabel: "Timeline scrubber",
       telemetryConsoleTitle: "Live MCP JSON-RPC & Kernel Stream",
       stageInspectorTitle: "Active Stage Architecture & Gates",
-      openDeepDiveBtn: "Inspect .mcp.json & CLI Setup",
+      openDeepDiveBtn: "Inspect MCP & CLI Setup",
       kpiIteration: "Loop Convergence",
       kpiClearance: "Topological Clearance",
       kpiSafetyFactor: "FEM Safety Factor",
@@ -181,7 +181,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
     cad: {
       sectionTitle: "Live Parametric Code-CAD Studio",
       sectionDesc:
-        "Drag sliders to mutate the build123d Python script and regenerate the procedural Three.js B-Rep mesh and orthographic LLM inspection views in real time.",
+        "Drag sliders to mutate the build123d Python script and regenerate the procedural Three.js preview mesh and orthographic inspection views in real time.",
       codePaneTitle: "planetary_gear.py (build123d)",
       viewportTitle: "3D CAD Viewport (mm)",
       toothCount: "Module / Tooth Count",
@@ -254,9 +254,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
     curriculum: {
       sectionTitle: "5-Step Agentic Hardware Curriculum",
       sectionDesc:
-        "Copy production-ready .mcp.json configs, Python CAD/physics scripts, and exact system prompts into your preferred AI coding harness.",
+        "Copy production-ready MCP client configs, Python CAD/physics scripts, and exact system prompts into your preferred AI coding harness.",
       harnessLabel: "Target AI Harness",
-      mcpConfigTab: ".mcp.json Config",
+      mcpConfigTab: "MCP Config",
       pythonScriptTab: "Python Script",
       systemPromptTab: "Agent Prompt",
     },
@@ -292,9 +292,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
       loopStatusFailed: "FALHA NO PORTÃO 3 — Interferência nos Dentes (-0.42mm)",
       loopStatusCorrecting: "AUTOCORREÇÃO — Ajustando folga de adendo no Estágio 2...",
       loopStatusPassed: "TODOS OS PORTÕES OK — Pronto para STEP / STL / G-Code",
-      clickNodeHint: "Clique em qualquer estágio para ver .mcp.json, CLI e justificativa técnica",
+      clickNodeHint: "Clique em qualquer estágio para ver config MCP, CLI e justificativa técnica",
       drawerClose: "Fechar",
-      mcpConfigTitle: "Configuração do Servidor MCP (.mcp.json)",
+      mcpConfigTitle: "Configuração do Servidor MCP",
       cliSetupTitle: "Instalação CLI Headless",
       whyStageTitle: "Por Que Este Estágio Existe",
       alternativesTitle: "Alternativas & Trade-offs",
@@ -305,7 +305,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       scrubberLabel: "Linha do tempo do loop",
       telemetryConsoleTitle: "Stream MCP JSON-RPC & Kernel ao Vivo",
       stageInspectorTitle: "Arquitetura & Portões do Estágio Ativo",
-      openDeepDiveBtn: "Inspecionar .mcp.json & CLI",
+      openDeepDiveBtn: "Inspecionar MCP & CLI",
       kpiIteration: "Convergência do Loop",
       kpiClearance: "Folga Topológica",
       kpiSafetyFactor: "Fator de Segurança FEM",
@@ -315,7 +315,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
     cad: {
       sectionTitle: "Estúdio Code-CAD Paramétrico ao Vivo",
       sectionDesc:
-        "Arraste os controles para atualizar o script Python build123d e regenerar a malha 3D e as vistas ortográficas de inspeção em tempo real.",
+        "Arraste os controles para atualizar o script Python build123d e regenerar a malha 3D de pré-visualização Three.js e as vistas ortográficas de inspeção em tempo real.",
       codePaneTitle: "planetary_gear.py (build123d)",
       viewportTitle: "Viewport CAD 3D (mm)",
       toothCount: "Módulo / Nº de Dentes",
@@ -388,9 +388,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
     curriculum: {
       sectionTitle: "Currículo Prático em 5 Passos",
       sectionDesc:
-        "Copie configurações .mcp.json, scripts Python de CAD/física e prompts exatos para colar no seu agente de código.",
+        "Copie configurações MCP, scripts Python de CAD/física e prompts exatos para colar no seu agente de código.",
       harnessLabel: "Agente / IDE Alvo",
-      mcpConfigTab: "Config .mcp.json",
+      mcpConfigTab: "Config MCP",
       pythonScriptTab: "Script Python",
       systemPromptTab: "Prompt do Agente",
     },
@@ -426,9 +426,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
       loopStatusFailed: "FALLO EN PUERTA 3 — Interferencia en Dientes (-0.42mm)",
       loopStatusCorrecting: "AUTOCORRECCIÓN — Ajustando holgura de adendo en Etapa 2...",
       loopStatusPassed: "TODAS LAS PUERTAS OK — Listo para STEP / STL / G-Code",
-      clickNodeHint: "Haz clic en cualquier etapa para ver .mcp.json, CLI y justificación técnica",
+      clickNodeHint: "Haz clic en cualquier etapa para ver config MCP, CLI y justificación técnica",
       drawerClose: "Cerrar",
-      mcpConfigTitle: "Configuración del Servidor MCP (.mcp.json)",
+      mcpConfigTitle: "Configuración del Servidor MCP",
       cliSetupTitle: "Instalación CLI Headless",
       whyStageTitle: "Por Qué Existe Esta Etapa",
       alternativesTitle: "Alternativas y Trade-offs",
@@ -439,7 +439,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       scrubberLabel: "Línea de tiempo del loop",
       telemetryConsoleTitle: "Stream MCP JSON-RPC y Kernel en Vivo",
       stageInspectorTitle: "Arquitectura y Puertas de la Etapa Activa",
-      openDeepDiveBtn: "Inspeccionar .mcp.json y CLI",
+      openDeepDiveBtn: "Inspeccionar MCP y CLI",
       kpiIteration: "Convergencia del Loop",
       kpiClearance: "Holgura Topológica",
       kpiSafetyFactor: "Factor de Seguridad FEM",
@@ -449,7 +449,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
     cad: {
       sectionTitle: "Estudio Code-CAD Paramétrico en Vivo",
       sectionDesc:
-        "Mueve los controles para actualizar el script Python build123d y regenerar la malla 3D y vistas ortográficas de inspección en tiempo real.",
+        "Mueve los controles para actualizar el script Python build123d y regenerar la malla 3D de vista previa Three.js y vistas ortográficas de inspección en tiempo real.",
       codePaneTitle: "planetary_gear.py (build123d)",
       viewportTitle: "Viewport CAD 3D (mm)",
       toothCount: "Módulo / Nº de Dientes",
@@ -522,9 +522,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
     curriculum: {
       sectionTitle: "Currículo Práctico en 5 Pasos",
       sectionDesc:
-        "Copia configuraciones .mcp.json, scripts Python de CAD/física y prompts exactos para pegar en tu agente de código.",
+        "Copia configuraciones MCP, scripts Python de CAD/física y prompts exactos para pegar en tu agente de código.",
       harnessLabel: "Agente / IDE Objetivo",
-      mcpConfigTab: "Config .mcp.json",
+      mcpConfigTab: "Config MCP",
       pythonScriptTab: "Script Python",
       systemPromptTab: "Prompt del Agente",
     },

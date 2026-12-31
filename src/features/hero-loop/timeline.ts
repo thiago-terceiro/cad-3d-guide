@@ -314,7 +314,7 @@ export function evaluateTimelineAt(elapsedMs: number | null): TimelineSnapshot {
         iterationLabel: "IDLE · 0 / 2",
         clearanceMm: "0.25 mm target",
         clearanceStatus: "idle",
-        safetyFactor: "2.84x target",
+        safetyFactor: "2.62x target",
         dfmStatus: "Awaiting mesh",
       },
     };
@@ -614,7 +614,7 @@ function resolveNodeVisualState(
         status: "completed",
         strokeColor: "#10B981",
         glowColor: "rgba(16, 185, 129, 0.22)",
-        badgeText: "SF 2.84 PASS",
+        badgeText: "SF 2.62 PASS",
         progress: 1,
         liveMetricOverlay: "default",
       };
@@ -660,7 +660,7 @@ function resolveKpis(phase: LoopPhase): TimelineSnapshot["kpis"] {
         iterationLabel: "IDLE · Ready",
         clearanceMm: "+0.25 mm target",
         clearanceStatus: "idle",
-        safetyFactor: "2.84x target",
+        safetyFactor: "2.62x target",
         dfmStatus: "Standby",
       };
     case "stage1":
@@ -702,7 +702,7 @@ function resolveKpis(phase: LoopPhase): TimelineSnapshot["kpis"] {
         iterationLabel: "ITER #2 · Simulating",
         clearanceMm: "+0.25 mm MANIFOLD",
         clearanceStatus: "pass",
-        safetyFactor: "2.84x · 29.0 MPa",
+        safetyFactor: "2.62x · 29.0 MPa",
         dfmStatus: "Slicing next...",
       };
     case "stage5":
@@ -711,7 +711,7 @@ function resolveKpis(phase: LoopPhase): TimelineSnapshot["kpis"] {
         iterationLabel: "ITER #2 · Converged",
         clearanceMm: "+0.25 mm MANIFOLD",
         clearanceStatus: "pass",
-        safetyFactor: "2.84x · 29.0 MPa",
+        safetyFactor: "2.62x · 29.0 MPa",
         dfmStatus: "PASS · 38m · 19.4g",
       };
   }
@@ -749,10 +749,10 @@ ROOT_CLEARANCE_MM = 0.00  # Initial attempt before Gate 3 feedback`,
   stage2: {
     phase: "stage2",
     timestamp: "01.18s",
-    mcpTool: "tools/call → build123d_evaluate",
+    mcpTool: "tools/call → execute + render_view",
     headline: "Stage 2: Executing OpenCascade B-Rep kernel & exporting ISO-10303 STEP solid",
-    codeSnippet: `{"method":"tools/call","params":{"name":"build123d_evaluate","arguments":{
-  "script":"planetary_gear.py","export":["step","stl","ortho_png_4x"]}}}`,
+    codeSnippet: `{"method":"tools/call","params":{"name":"execute","arguments":{
+  "code":"from build123d import *; # evaluate planetary_gear.py & export STEP/STL"}}}`,
     tone: "cyan",
   },
   "stage3-fail": {
@@ -781,7 +781,7 @@ ROOT_CLEARANCE_MM = 0.00  # Initial attempt before Gate 3 feedback`,
   "stage2-fix": {
     phase: "stage2-fix",
     timestamp: "04.02s",
-    mcpTool: "tools/call → build123d_evaluate (iter #2)",
+    mcpTool: "tools/call → execute (iter #2)",
     headline:
       "Stage 2 Re-Execution: Rebuilding watertight OCCT B-Rep solid with patched +0.25mm clearance",
     codeSnippet: `✓ OCCT B-Rep regenerate: solid.is_valid() == True · volume = 14.82 cm³
@@ -806,7 +806,7 @@ ROOT_CLEARANCE_MM = 0.00  # Initial attempt before Gate 3 feedback`,
     headline:
       "Stage 4 PASSED: MuJoCo 500Hz kinematics & CalculiX tetrahedral FEM stress under 200 N load",
     codeSnippet: `✓ MuJoCo 3: ω_out = 10.67 rad/s · backlash = 0.14° (< 0.25° max)
-✓ CalculiX ccx: peak von Mises = 29.0 MPa · PA12-CF Safety Factor = 2.84x`,
+✓ CalculiX ccx: peak von Mises = 29.0 MPa · PA12-CF Safety Factor = 2.62x`,
     tone: "amber",
   },
   stage5: {
@@ -814,8 +814,9 @@ ROOT_CLEARANCE_MM = 0.00  # Initial attempt before Gate 3 feedback`,
     timestamp: "06.35s",
     mcpTool: "tools/call → prusaslicer_headless_dfm",
     headline:
-      "Stage 5: Headless PrusaSlicer CLI generating 25% gyroid G-code & parsing overhang telemetry",
-    codeSnippet: `$ prusa-slicer --export-gcode --layer-height 0.20 --fill-pattern gyroid
+      "Stage 5: Headless PrusaSlicer CLI generating 25% gyroid G-code & wrapper parsing telemetry",
+    codeSnippet: `$ prusa-slicer --export-gcode --layer-height 0.20 --fill-pattern gyroid part.stl
+# Wrapper parses G-code header & overhang mesh angles (or OrcaSlicer --export-statistics)
 ✓ 240 layers sliced · 19.4g filament · 38m 12s · 0 unsupported overhangs >45°`,
     tone: "emerald",
   },

@@ -29,9 +29,9 @@ export function SlicerAnalyzer() {
     return `$ prusa-slicer --export-gcode --layer-height 0.2 --fill-density 25% part.stl
 [INFO] Slicing mesh: 48.0 mm height (240 layers @ 0.20mm)
 [INFO] Infill pattern: gyroid (25% density, 3 perimeters)
-${showOverhangs ? "[WARN] Overhang > 45 deg detected at Z=19.0mm..33.6mm (3 regions)" : "[OK] Overhang highlight disabled"}
+${showOverhangs ? "[dfm-wrapper] Overhang > 45 deg detected at Z=19.0mm..33.6mm (3 regions)" : "[dfm-wrapper] Overhang highlight disabled"}
 
-// Parsed G-Code JSON Telemetry
+// DFM Wrapper JSON (parsed from G-code headers & mesh angles; OrcaSlicer adds --export-statistics)
 ${JSON.stringify(
   {
     layer: telemetry.layer,
@@ -335,7 +335,7 @@ ${JSON.stringify(
             />
             <div className="flex items-center gap-2 font-mono text-xs text-[#94A3B8]">
               <Terminal className="h-3.5 w-3.5 text-[#34D399]" aria-hidden="true" />
-              <span>OrcaSlicer / PrusaSlicer headless exit code: 0</span>
+              <span>PrusaSlicer / OrcaSlicer wrapper exit code: 0</span>
             </div>
           </div>
         </div>

@@ -301,46 +301,61 @@ export function GeneralExamplesPage({ onBack }: { onBack: () => void }) {
 
   const pythonCode = useMemo(() => {
     if (activeExample === "jar") {
-      return `from build123d import BuildPart, Cylinder, Helix, sweep, export_stl
+      return `from build123d import (
+    BuildLine, BuildPart, BuildSketch, Circle, Cylinder,
+    Helix, Locations, Plane, sweep, export_stl
+)
 
 DIAMETER = ${jarDiameter.toFixed(1)}
 HEIGHT = ${jarHeight.toFixed(1)}
 CAP_LIFT = ${capLift.toFixed(1)}
+neck_r = (DIAMETER / 2) * 0.86
 
 with BuildPart() as jar:
     Cylinder(radius=DIAMETER / 2, height=HEIGHT)
-    # Helical ISO-style thread ridge on neck
-    neck_r = (DIAMETER / 2) * 0.86
-    Cylinder(radius=neck_r, height=10.0)
-    Helix(pitch=2.8, height=8.5, radius=neck_r)
+    with Locations((0, 0, HEIGHT / 2 + 5.0)):
+        Cylinder(radius=neck_r, height=10.0)
+    with BuildLine() as thread_path:
+        Helix(pitch=2.8, height=8.5, radius=neck_r, center=(0, 0, HEIGHT / 2 + 0.8))
+    with BuildSketch(Plane(origin=thread_path.line @ 0, z_dir=thread_path.line % 0)):
+        Circle(radius=0.8)
+    sweep(path=thread_path.line)
 
 export_stl(jar.part, "build/threaded_jar.stl")`;
     }
     if (activeExample === "hinge") {
-      return `from build123d import BuildPart, Box, Cylinder, Align, export_stl
+      return `from build123d import (
+    Align, Box, BuildPart, Cylinder, Locations, Rotation, export_stl
+)
 
 HINGE_WIDTH = ${hingeWidth.toFixed(1)}
 PIN_CLEARANCE = ${pinClearance.toFixed(2)}  # Print-in-place air gap
 OPEN_ANGLE_DEG = ${hingeAngle}
+knuckle_len = (HINGE_WIDTH - PIN_CLEARANCE * 4) / 3
 
 with BuildPart() as hinge:
-    # Interlocking 3-knuckle print-in-place geometry
     Box(28.0, 5.0, HINGE_WIDTH, align=(Align.MAX, Align.CENTER, Align.CENTER))
+    with Locations((0, 0, -(knuckle_len + PIN_CLEARANCE * 2)), (0, 0, knuckle_len + PIN_CLEARANCE * 2)):
+        Cylinder(radius=5.2, height=knuckle_len)
+    with Rotation(0, 0, OPEN_ANGLE_DEG):
+        Cylinder(radius=5.2, height=knuckle_len)
     Cylinder(radius=2.3, height=HINGE_WIDTH + 2.0)
 
 export_stl(hinge.part, "build/print_in_place_hinge.stl")`;
     }
-    return `from build123d import BuildPart, Box, Align, export_stl
+    return `from build123d import BuildPart, Box, Locations, export_stl
 
 SLOT_COUNT = ${slotCount}
 ORG_WIDTH = ${orgWidth.toFixed(1)}
 WALL_HEIGHT = ${orgHeight.toFixed(1)}
+usable_w = ORG_WIDTH - 6.0
 
 with BuildPart() as organizer:
     Box(ORG_WIDTH, 6.0, 36.0)
     for i in range(SLOT_COUNT + 1):
-        # Parametric divider fins for USB-C cables & hex drivers
-        Box(3.4, WALL_HEIGHT * 0.85, 28.0)
+        x = -usable_w / 2 + (i / SLOT_COUNT) * usable_w
+        with Locations((x, WALL_HEIGHT * 0.425 + 3.0, 2.0)):
+            Box(3.4, WALL_HEIGHT * 0.85, 28.0)
 
 export_stl(organizer.part, "build/desk_organizer.stl")`;
   }, [

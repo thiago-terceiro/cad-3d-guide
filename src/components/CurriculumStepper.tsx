@@ -5,11 +5,11 @@ import { Card } from "@/design-system/Card";
 import { CodeBlock } from "@/design-system/CodeBlock";
 import { useTranslation } from "@/i18n/I18nContext";
 
-const HARNESSES: { id: HarnessId; label: string }[] = [
-  { id: "claude", label: "Claude Code" },
-  { id: "cursor", label: "Cursor" },
-  { id: "codex", label: "Codex" },
-  { id: "antigravity", label: "Antigravity" },
+const HARNESSES: { id: HarnessId; label: string; configTitle: string }[] = [
+  { id: "claude", label: "Claude Code", configTitle: "Claude Code · .mcp.json" },
+  { id: "cursor", label: "Cursor", configTitle: "Cursor · .cursor/mcp.json" },
+  { id: "codex", label: "Codex", configTitle: "Codex · config.toml / CLI" },
+  { id: "antigravity", label: "Antigravity", configTitle: "Antigravity · mcp_config.json" },
 ];
 
 type ContentTab = "mcp" | "python" | "prompt";
@@ -162,7 +162,7 @@ export function CurriculumStepper() {
               <CodeBlock
                 code={current.mcpConfigs[harness]}
                 language={harness === "codex" ? "bash" : "json"}
-                title={`${HARNESSES.find((h) => h.id === harness)?.label} · .mcp.json`}
+                title={HARNESSES.find((h) => h.id === harness)?.configTitle ?? "MCP Config"}
               />
             )}
             {tab === "python" && (
@@ -184,8 +184,8 @@ export function CurriculumStepper() {
           <div className="mt-4 flex items-center gap-2 font-mono text-xs text-[#94A3B8]">
             <Terminal className="h-3.5 w-3.5 text-[#67E8F9]" aria-hidden="true" />
             <span>
-              Tip: Keep `pyproject.toml`, `cad/`, `tests/`, and `build/` in git for deterministic
-              hardware CI.
+              Tip: Keep `pyproject.toml`, `uv.lock`, `cad/`, and `tests/` in git (and `.gitignore`
+              `build/`) for reproducible hardware CI.
             </span>
           </div>
         </Card>

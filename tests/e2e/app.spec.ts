@@ -46,9 +46,7 @@ test.describe("Agentic Hardware Lab E2E & Accessibility", () => {
 
     // Inspect Stage 04 in the bottom Stage Inspector and open its drawer
     await page.getByRole("button", { name: "04", exact: true }).click();
-    await page
-      .getByRole("button", { name: /Inspect \.mcp\.json & CLI Setup \(Stage 04\)/i })
-      .click();
+    await page.getByRole("button", { name: /Inspect MCP & CLI Setup \(Stage 04\)/i }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: /Close/i }).click();
 

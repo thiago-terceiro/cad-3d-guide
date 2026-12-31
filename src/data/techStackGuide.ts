@@ -19,19 +19,20 @@ export const techStackGuide: TechComparisonItem[] = [
     id: "cad-kernel",
     category: "1. Code-CAD Kernel",
     chosenTech: "build123d (OpenCascade B-Rep)",
-    tagline: "Pythonic Boundary-Representation CAD built for LLMs & precision manufacturing",
+    tagline:
+      "Pythonic Boundary-Representation CAD ideal for LLM-driven CAD & precision manufacturing",
     whyWeUseIt:
-      "Unlike mesh-based tools (Blender, OpenSCAD), build123d operates on exact mathematical B-Rep surfaces via OpenCascade (OCCT). Its Python context-manager syntax (`with BuildPart():`) eliminates fragile fluent method-chaining, dramatically reducing AI syntax errors while outputting true STEP files for CNC machining, injection molding, and 3D printing.",
+      "Unlike mesh-based tools (Blender, OpenSCAD), build123d operates on exact mathematical B-Rep surfaces via OpenCascade (OCCT). Its Python context-manager syntax (`with BuildPart():`) eliminates fragile fluent method-chaining, reducing fragile chain-state errors and making LLM-generated code easier to validate while outputting true STEP files for CNC machining, injection molding, and 3D printing.",
     pros: [
-      "Outputs industry-standard STEP / IGES (exact NURBS) alongside high-res STL / 3MF.",
-      "Clean Pythonic `BuildPart()` / `BuildSketch()` blocks that LLMs write reliably.",
+      "Outputs industry-standard STEP / BREP (exact analytical & NURBS geometry) alongside high-res STL and 3MF (via Mesher).",
+      "Clean Pythonic `BuildPart()` / `BuildSketch()` blocks (plus stateless Algebra mode) that keep geometry scope explicit and reviewable.",
       "Native topological queries (`part.faces()`, `part.edges().filter_by()`) for automated assertions.",
       "100% headless & pip/uv-installable with zero GUI dependencies.",
     ],
     cons: [
-      "OpenCascade (OCCT) can throw cryptic `StdFail_NotDone` errors on degenerate zero-radius fillets.",
+      "OpenCascade (OCCT) can throw cryptic `StdFail_NotDone` errors on over-constrained or self-intersecting fillets and booleans.",
       "Steeper learning curve for artists used to sculpting meshes rather than engineering sketches.",
-      "Heavy C++ binary wheel (~150 MB) on initial `uv` install.",
+      "Heavy C++ OCCT binary wheel (~150–200 MB download, ~500 MB unpacked) on initial `uv` install.",
     ],
     alternatives: [
       {
@@ -57,7 +58,7 @@ export const techStackGuide: TechComparisonItem[] = [
       },
     ],
     manufacturingReadiness:
-      "Production-ready: exports watertight B-Rep STEP AP214 for CNC/sheet-metal and 3MF/STL for FDM/SLA/SLS 3D printing.",
+      "Production-ready: exports watertight B-Rep STEP for CNC/sheet-metal and STL / 3MF (via Mesher) for FDM/SLA/SLS 3D printing.",
   },
   {
     id: "mcp-transport",
@@ -65,10 +66,10 @@ export const techStackGuide: TechComparisonItem[] = [
     chosenTech: "MCP + uv (`build123d-mcp`)",
     tagline: "Zero-config Python 3.12 isolation with multimodal PNG & B-Rep verification",
     whyWeUseIt:
-      "Model Context Protocol (MCP) gives Claude Code, Codex, Cursor, and Antigravity a typed, deterministic contract for CAD execution. Paired with `uv tool run`, the agent spins up an isolated Python 3.12 + OCCT environment in seconds without polluting global site-packages, and automatically receives 4-view orthographic PNGs to visually inspect its own geometry.",
+      "Model Context Protocol (MCP) gives Claude Code, Codex, Cursor, and Antigravity a typed, structured tool contract for CAD execution. Paired with `uv tool run`, the agent spins up an isolated Python 3.12 + OCCT environment in seconds without polluting global site-packages, and can request orthographic PNG renders to visually inspect its own geometry.",
     pros: [
-      "Works identically across Claude Code, Codex, Cursor, and Antigravity via `.mcp.json`.",
-      "`uv` resolves OCCT + build123d in deterministic lockfiles without Conda headaches.",
+      "Works across Claude Code, Codex, Cursor, and Antigravity via standard MCP client configuration.",
+      "`uv` resolves OCCT + build123d in pinned lockfiles without Conda headaches.",
       "Built-in orthographic rendering turns blind code generation into a closed-loop visual check.",
       "Supports both local execution and hosted endpoints (`https://buildcad.ai/api/mcp`).",
     ],
@@ -92,19 +93,19 @@ export const techStackGuide: TechComparisonItem[] = [
       },
     ],
     manufacturingReadiness:
-      "Reproducible builds: every part is pinned by `pyproject.toml` + `uv.lock`, guaranteeing identical geometry months later.",
+      "Reproducible builds: pinning dependencies in `pyproject.toml` + `uv.lock` yields reproducible geometry across runs and upgrades.",
   },
   {
     id: "physics-robotics",
     category: "3. Kinematics & Robotics Physics",
     chosenTech: "MuJoCo / Genesis",
-    tagline: "Sub-millimeter contact accuracy & headless pytest verification",
+    tagline: "Fast, numerically stable rigid-body contact & headless pytest verification",
     whyWeUseIt:
       "Before 3D printing a planetary gearbox or robotic gripper, you must verify gear ratios, backlash, and torque transmission. MuJoCo's generalized-coordinate solver models rigid-body gear teeth and joint friction with high numerical stability, while Genesis adds GPU-accelerated parallel rollouts—all runnable headlessly inside `pytest`.",
     pros: [
-      "Deterministic headless stepping: `mujoco.mj_step(model, data)` runs 10,000+ FPS on CPU.",
-      "Native URDF and MJCF XML support directly from exported STL/OBJ meshes.",
-      "Integrates directly into `pytest` assertions (`assert abs(rpm - target) < 0.02`).",
+      "High-throughput headless stepping: `mujoco.mj_step(model, data)` runs thousands of steps/sec on CPU (deterministic on a given build/hardware).",
+      "Native MJCF XML and URDF support referencing exported STL/OBJ meshes (via convex hulls or decomposed colliders).",
+      "Integrates directly into `pytest` assertions (e.g., `assert abs(measured_ratio - 4.0) < 0.02`).",
       "Zero GUI required for CI regression testing of mechanical assemblies.",
     ],
     cons: [
@@ -139,7 +140,7 @@ export const techStackGuide: TechComparisonItem[] = [
       "3D-printed parts fail at sharp internal corners and thin mounting flanges. CalculiX (`ccx`) is an open-source, Abaqus-compatible finite-element solver that computes 3D von Mises stress (MPa) and elastic deflection (mm) headlessly—allowing an AI agent to check Safety Factors against PLA, PETG, ABS, or PA12-CF yield strengths.",
     pros: [
       "Battle-tested industrial solver using standard `.inp` Abaqus syntax.",
-      "Scriptable end-to-end via FreeCAD Python API or `pycalculix` without opening a GUI.",
+      "Scriptable end-to-end headlessly via FreeCAD FEM (`freecadcmd`), `pygccx`, or Gmsh + `ccx` without opening a GUI.",
       "Computes true 3D stress concentrations around fillets, holes, and gussets.",
     ],
     cons: [
@@ -170,15 +171,15 @@ export const techStackGuide: TechComparisonItem[] = [
     chosenTech: "PrusaSlicer / OrcaSlicer CLI",
     tagline: "Automated G-code generation, overhang detection & print-time telemetry",
     whyWeUseIt:
-      "A part that looks great in CAD can still fail on the build plate. Running `prusa-slicer --export-gcode` or `orca-slicer` headlessly generates real toolpaths and exposes exact filament grams, print time, support volume, and >45° overhang warnings as machine-readable telemetry.",
+      "A part that looks great in CAD can still fail on the build plate. Running `prusa-slicer --export-gcode` (with a lightweight G-code header parser) or `orca-slicer` (`--slice`, `--export-3mf`, `--export-statistics`) headlessly generates real toolpaths and exposes filament grams, print time, support estimates, and overhang checks as machine-readable telemetry.",
     pros: [
       "Exact same slicing engine used on desktop printers—zero discrepancy between sim and shop floor.",
-      "Parses G-code header comments for filament weight, cost, and estimated duration.",
-      "Detects unprintable overhangs (>45°) and thin walls (< nozzle diameter) automatically.",
+      "Exposes filament weight and estimated duration via G-code metadata comments (PrusaSlicer) or `--export-statistics` / `--inspect-mesh` JSON (OrcaSlicer).",
+      "Flags thin walls and support-requiring overhangs (>45°) during slicing when paired with wrapper checks or OrcaSlicer mesh inspection.",
     ],
     cons: [
-      "OrcaSlicer CLI flags vary slightly across versions compared to PrusaSlicer's stable `--export-gcode`.",
-      "Requires printer/filament `.ini` profile files checked into the repo.",
+      "OrcaSlicer uses a different CLI interface (`--slice`, `--export-3mf`, `--export-statistics`) than PrusaSlicer's `--export-gcode`.",
+      "Requires printer/filament profile files (`.ini` for PrusaSlicer, `.json` for OrcaSlicer) checked into the repo.",
     ],
     alternatives: [
       {

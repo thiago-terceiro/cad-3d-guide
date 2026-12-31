@@ -118,7 +118,7 @@ describe("HeroArchitectureMap component", () => {
 
     // Switch stage inspector mini-tabs and open drawer from inspector button
     fireEvent.click(screen.getByRole("button", { name: "01" }));
-    fireEvent.click(screen.getByRole("button", { name: /Inspect \.mcp\.json & CLI Setup/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Inspect MCP & CLI Setup/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Close/i }));
 
