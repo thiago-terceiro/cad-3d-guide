@@ -222,6 +222,9 @@ ${JSON.stringify(
     <section id="slicer" className="border-b border-[#1F2937] bg-[#090D16] py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 max-w-3xl">
+          <Badge tone="amber" className="mb-3">
+            {t.slicer.optionalBadge}
+          </Badge>
           <h2 className="text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl">
             {t.slicer.sectionTitle}
           </h2>

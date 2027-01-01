@@ -8,14 +8,15 @@ Interactive single-page technical guide and simulation playground teaching engin
 
 ## Interactive Modules
 
+- **Start Here — Zero-to-Print Beginner Guide (`BeginnerStartGuide`)** — Fully localized (`en`, `pt-BR`, `es`) zero-prerequisite onboarding for **Android / iPhone / iPad**, **Windows PC**, and **Mac**, featuring a 3-step plain-language flow, copyable starter prompts, a first-print `.stl` checklist (with printer & print-shop options), and an 8-term plain-English glossary.
 - **Hero Architecture Schematic (`HeroArchitectureMap`)** — Enlarged 5-stage 60fps closed-loop SVG schematic simulating the autonomous hardware loop (`Harness Prompt` → `Code-CAD MCP` → `Visual & Topological Gate` → `Physics & FEA Verifier` → `Headless CLI Slicer`), with a cubic-Bézier self-correction feedback loop (`Gate 3 → Stage 2`), pause/resume, playback speed controls (`0.5x`, `1x`, `2x`), auto-cycle toggle, timeline scrubber, direct phase jump pills, live MCP JSON-RPC stream console, stage verification inspector, and MCP/CLI deep-dive modal.
-- **Live Parametric Code-CAD Studio (`CodeCadStudio`)** — Split-pane `build123d` Python editor paired with a Three.js 3D preview viewport, orthographic 4-view toggles (Iso, Top, Front, Right), real ASCII STL export, and STEP/3MF header preview templates (full B-Rep STEP/3MF runs in Python `build123d` / `Mesher`).
-- **Physics & FEA Sandbox (`PhysicsFeaSandbox`)** — Dual-mode `MuJoCo` planetary gear kinematics simulation and `CalculiX` (`ccx`) von Mises stress heatmap.
-- **G-Code Slicer Analyzer (`SlicerAnalyzer`)** — Layer 1–240 horizontal slicing visualizer with gyroid infill, >45° overhang detection, and DFM wrapper / OrcaSlicer `--export-statistics` JSON telemetry.
+- **Live Parametric Code-CAD Studio (`CodeCadStudio`)** — Split-pane `build123d` Python editor paired with a Three.js 3D preview viewport, orthographic 4-view toggles (Iso, Top, Front, Right), real printable ASCII STL export, and clearly labeled STEP/3MF header preview templates (full B-Rep STEP/3MF runs in Python `build123d` / `Mesher`).
+- **Physics & FEA Sandbox (`PhysicsFeaSandbox`)** — Optional dual-mode `MuJoCo` planetary gear kinematics simulation and `CalculiX` (`ccx`) von Mises stress heatmap.
+- **G-Code Slicer Analyzer (`SlicerAnalyzer`)** — Optional layer 1–240 horizontal slicing visualizer with gyroid infill, >45° overhang detection, and DFM wrapper / OrcaSlicer `--export-statistics` JSON telemetry.
 - **Technology Stack Guide (`TechStackGuide`)** — Comparisons of Code-CAD kernels, MCP vs. CLI workflows, physics engines, FEA solvers, and headless slicers with pros, cons, and alternatives.
 - **5-Step Curriculum (`CurriculumStepper`)** — Copyable MCP client configs (`.mcp.json`, `.cursor/mcp.json`, `config.toml`, `mcp_config.json`), Python scripts, and system prompts.
-- **Everyday Parametric 3D Printing Gallery (`GeneralExamplesPage`)** — Interactive Three.js + `build123d` examples (Threaded Jar & Knurled Cap, Print-in-Place Articulated Hinge, and Modular Desk Cable Organizer).
-- **Internationalization & Accessibility** — Full English (`en`), Portuguese - Brazil (`pt-BR`), and Spanish (`es`) localization, custom WCAG-focused design system, and automated `@axe-core/playwright` verification.
+- **Everyday Parametric 3D Printing Gallery (`GeneralExamplesPage`)** — Fully localized (`en`, `pt-BR`, `es`) Three.js gallery with plain-English AI prompts and `build123d` Python scripts (Threaded Jar & Knurled Cap, Print-in-Place Articulated Hinge, and Modular Desk Cable Organizer).
+- **Internationalization & Accessibility** — Full `en` / `pt-BR` / `es` localization across navigation, beginner quickstart, and 3D examples, custom WCAG-focused design system, and automated desktop + mobile `@axe-core/playwright` verification.
 
 ## Tech Stack
 

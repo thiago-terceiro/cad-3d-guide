@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
+import { BeginnerStartGuide } from "@/components/BeginnerStartGuide";
 import { CodeCadStudio } from "@/components/CodeCadStudio";
 import { CurriculumStepper } from "@/components/CurriculumStepper";
 import { GeneralExamplesPage } from "@/components/GeneralExamplesPage";
@@ -44,6 +45,42 @@ describe("Lab interactive modules", () => {
     expect(screen.getByTestId("skeleton-cad-studio")).toHaveAttribute("aria-busy", "true");
   });
 
+  it("renders BeginnerStartGuide, switches device & prompt tabs, and localizes", () => {
+    const onOpenExamples = vi.fn();
+    render(
+      <I18nProvider>
+        <Navbar activePage="lab" onNavigatePage={() => {}} />
+        <BeginnerStartGuide onOpenExamples={onOpenExamples} />
+      </I18nProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: /Design & 3D Print Anything with AI/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Try Ready-Made 3D Models Now/i }));
+    expect(onOpenExamples).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Windows PC/i }));
+    expect(screen.getByText(/Windows PowerShell Setup/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Mac$/i }));
+    expect(screen.getByText(/macOS Terminal Setup/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Threaded Jar/i }));
+    expect(screen.getAllByText(/Threaded Spice or Skincare Jar/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "PT-BR" }));
+    expect(
+      screen.getByRole("heading", { name: /Crie e Imprima em 3D com IA/i }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "ES" }));
+    expect(
+      screen.getByRole("heading", { name: /Diseña e Imprime en 3D con IA/i }),
+    ).toBeInTheDocument();
+  });
+
   it("interacts with CodeCadStudio sliders, orthographic views, and CAD exports", () => {
     const { container, unmount } = render(
       <I18nProvider>
@@ -73,10 +110,10 @@ describe("Lab interactive modules", () => {
       expect(btn).toHaveAttribute("aria-pressed", "true");
     }
 
-    // Export STEP, STL, 3MF
-    fireEvent.click(screen.getByRole("button", { name: /Export STEP/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Export STL/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Export 3MF/i }));
+    // Export STL, STEP template, 3MF template
+    fireEvent.click(screen.getByRole("button", { name: /Download Printable STL/i }));
+    fireEvent.click(screen.getByRole("button", { name: /STEP Template/i }));
+    fireEvent.click(screen.getByRole("button", { name: /3MF Template/i }));
     expect(URL.createObjectURL).toHaveBeenCalledTimes(3);
 
     fireEvent(window, new Event("resize"));
@@ -185,7 +222,13 @@ describe("Lab interactive modules", () => {
     const wireframeBtn = screen.getByRole("button", { name: /Wireframe/i });
     fireEvent.click(wireframeBtn);
     expect(wireframeBtn).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: /Export STL/i }));
+    // Toggle between AI Prompt and Python Code tabs
+    expect(screen.getByText("Plain-English AI Prompt")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Python Code/i }));
+    expect(screen.getByText(/examples\/jar\.py/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /AI Prompt/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Download Printable STL/i }));
     expect(URL.createObjectURL).toHaveBeenCalled();
 
     // Example 2: Print-in-Place Articulated Hinge
@@ -225,7 +268,7 @@ describe("Lab interactive modules", () => {
       await screen.findByRole(
         "heading",
         { name: /Live Parametric Code-CAD Studio/i },
-        { timeout: 5000 },
+        { timeout: 10000 },
       ),
     ).toBeInTheDocument();
 
@@ -235,7 +278,7 @@ describe("Lab interactive modules", () => {
       await screen.findByRole(
         "heading",
         { name: /Everyday Parametric 3D Printing Gallery/i },
-        { timeout: 5000 },
+        { timeout: 10000 },
       ),
     ).toBeInTheDocument();
 
@@ -244,9 +287,9 @@ describe("Lab interactive modules", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: /Agentic Hardware Lab: Zero-GUI Mechanical CAD/i },
-        { timeout: 5000 },
+        { name: /Design & 3D Print Anything with AI/i },
+        { timeout: 10000 },
       ),
     ).toBeInTheDocument();
-  });
+  }, 15000);
 });

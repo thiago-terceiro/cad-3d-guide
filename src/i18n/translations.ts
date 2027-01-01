@@ -4,6 +4,7 @@ export interface TranslationDictionary {
   appTitle: string;
   appSubtitle: string;
   nav: {
+    startHere: string;
     architecture: string;
     cadStudio: string;
     physicsFea: string;
@@ -45,6 +46,7 @@ export interface TranslationDictionary {
     kpiSafetyFactor: string;
     kpiPrintability: string;
     telemetryReturnArc: string;
+    advancedPipelineNote: string;
   };
   cad: {
     sectionTitle: string;
@@ -62,6 +64,7 @@ export interface TranslationDictionary {
     exportStep: string;
     exportStl: string;
     export3mf: string;
+    exportHint: string;
     views: {
       iso: string;
       top: string;
@@ -90,6 +93,7 @@ export interface TranslationDictionary {
     statusPass: string;
     statusCaution: string;
     statusFail: string;
+    optionalBadge: string;
   };
   slicer: {
     sectionTitle: string;
@@ -105,6 +109,7 @@ export interface TranslationDictionary {
     overhangDefects: string;
     infillLegend: string;
     overhangLegend: string;
+    optionalBadge: string;
   };
   guide: {
     sectionTitle: string;
@@ -127,6 +132,40 @@ export interface TranslationDictionary {
     copy: string;
     copied: string;
   };
+  examples: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    backBtn: string;
+    tabListLabel: string;
+    promptTab: string;
+    pythonTab: string;
+    promptTitle: string;
+    viewportTitle: string;
+    wireframe: string;
+    downloadStl: string;
+    items: {
+      jar: { title: string; desc: string; prompt: string };
+      hinge: { title: string; desc: string; prompt: string };
+      organizer: { title: string; desc: string; prompt: string };
+    };
+    sliders: {
+      jarDiameter: string;
+      jarHeight: string;
+      capLift: string;
+      hingeAngle: string;
+      hingeWidth: string;
+      pinClearance: string;
+      slotCount: string;
+      slotUnit: string;
+      orgWidth: string;
+      orgHeight: string;
+    };
+  };
+  footer: {
+    title: string;
+    stack: string;
+  };
 }
 
 export const translations: Record<Locale, TranslationDictionary> = {
@@ -134,6 +173,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
     appTitle: "Agentic Hardware Lab",
     appSubtitle: "Zero-GUI Mechanical CAD, Physics & 3D Printing",
     nav: {
+      startHere: "Start Here",
       architecture: "Loop Map",
       cadStudio: "Code-CAD",
       physicsFea: "Physics & FEA",
@@ -177,6 +217,8 @@ export const translations: Record<Locale, TranslationDictionary> = {
       kpiSafetyFactor: "FEM Safety Factor",
       kpiPrintability: "DFM Slicer Gate",
       telemetryReturnArc: "Closed-Loop Manufacturing Telemetry Return (Stage 5 → Stage 1)",
+      advancedPipelineNote:
+        "Everyday household prints only need Stages 1–3. Stages 4–5 (physics, stress FEA, and CLI slicing) are optional tools for gears, brackets, and robotics.",
     },
     cad: {
       sectionTitle: "Live Parametric Code-CAD Studio",
@@ -192,9 +234,11 @@ export const translations: Record<Locale, TranslationDictionary> = {
       comLabel: "Center of Mass",
       watertightLabel: "Watertight B-Rep",
       watertightPass: "PASS",
-      exportStep: "Export STEP",
-      exportStl: "Export STL",
-      export3mf: "Export 3MF",
+      exportStep: "STEP Template",
+      exportStl: "Download Printable STL",
+      export3mf: "3MF Template",
+      exportHint:
+        "Use Download Printable STL to slice & print right away. STEP / 3MF buttons download preview templates (run the Python script locally for full B-Rep STEP/3MF).",
       views: {
         iso: "Iso",
         top: "Top",
@@ -224,6 +268,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       statusPass: "PASS",
       statusCaution: "MARGINAL",
       statusFail: "YIELD RISK",
+      optionalBadge: "Optional · For Mechanical & Robotics Parts",
     },
     slicer: {
       sectionTitle: "Headless CLI Slicer & Printability Analyzer",
@@ -240,6 +285,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       overhangDefects: "Overhang Defects",
       infillLegend: "Gyroid Infill (25%)",
       overhangLegend: "Overhang >45° Warning",
+      optionalBadge: "Optional · For Automated CI Pipelines",
     },
     guide: {
       sectionTitle: "Technology Deep-Dive: Why This Stack?",
@@ -264,11 +310,62 @@ export const translations: Record<Locale, TranslationDictionary> = {
       copy: "Copy",
       copied: "Copied",
     },
+    examples: {
+      badge: "GENERAL-PURPOSE 3D CAD EXAMPLES",
+      title: "Everyday Parametric 3D Printing Gallery",
+      subtitle:
+        "Adjust sliders to customize practical household parts right on your phone, tablet, or computer — then download a printable STL or copy the plain-English AI prompt.",
+      backBtn: "Back to Hardware Lab",
+      tabListLabel: "General 3D CAD examples",
+      promptTab: "AI Prompt",
+      pythonTab: "Python Code",
+      promptTitle: "Plain-English AI Prompt",
+      viewportTitle: "Interactive 3D Preview (Drag to Rotate · Pinch/Scroll to Zoom)",
+      wireframe: "Wireframe",
+      downloadStl: "Download Printable STL",
+      items: {
+        jar: {
+          title: "1. Threaded Jar & Knurled Cap",
+          desc: "Everyday storage jar with screw threads and easy-grip cap",
+          prompt:
+            "Design a 3D-printable storage jar with a screw-on knurled cap.\n- Outer diameter: {{d}} mm\n- Body height: {{h}} mm\n- Thread clearance: 0.35 mm so the cap screws smoothly on home FDM printers\n- Flat bottoms so both pieces print without supports.\nExport jar.stl and lid.stl.",
+        },
+        hinge: {
+          title: "2. Print-in-Place Articulated Hinge",
+          desc: "Zero-assembly 3-knuckle mechanism with clearance slider",
+          prompt:
+            "Design a print-in-place 3-knuckle hinge that works right off the print bed.\n- Total width: {{w}} mm\n- Air-gap clearance around pin: {{c}} mm so parts never fuse together\n- Current preview angle: {{a}}°\nExport print_in_place_hinge.stl with flat bottom contact.",
+        },
+        organizer: {
+          title: "3. Modular Desk Cable Organizer",
+          desc: "Customizable slotted caddy for cables, pens & tools",
+          prompt:
+            "Design a flat-bottom desk cable and pen organizer that needs zero supports.\n- Number of slots: {{s}}\n- Total width: {{w}} mm\n- Divider height: {{h}} mm\n- Rounded top edges so cables don't snag.\nExport desk_organizer.stl.",
+        },
+      },
+      sliders: {
+        jarDiameter: "Outer Diameter",
+        jarHeight: "Container Height",
+        capLift: "Exploded Cap Lift",
+        hingeAngle: "Articulation Angle",
+        hingeWidth: "Hinge Width",
+        pinClearance: "Print-in-Place Clearance",
+        slotCount: "Slot Count",
+        slotUnit: "slots",
+        orgWidth: "Organizer Width",
+        orgHeight: "Divider Height",
+      },
+    },
+    footer: {
+      title: "Agentic Hardware Lab · Zero-to-Print AI CAD, Physics & 3D Printing",
+      stack: "build123d · MuJoCo · CalculiX · PrusaSlicer / OrcaSlicer",
+    },
   },
   "pt-BR": {
     appTitle: "Agentic Hardware Lab",
     appSubtitle: "CAD Mecânico Zero-GUI, Física & Impressão 3D",
     nav: {
+      startHere: "Comece Aqui",
       architecture: "Mapa do Loop",
       cadStudio: "Code-CAD",
       physicsFea: "Física & FEA",
@@ -311,6 +408,8 @@ export const translations: Record<Locale, TranslationDictionary> = {
       kpiSafetyFactor: "Fator de Segurança FEM",
       kpiPrintability: "Portão DFM do Slicer",
       telemetryReturnArc: "Retorno de Telemetria de Manufatura (Estágio 5 → Estágio 1)",
+      advancedPipelineNote:
+        "Para peças comuns do dia a dia, você só precisa dos Estágios 1–3. Os Estágios 4–5 (física, tensão FEA e slicer CLI) são opcionais para engrenagens, suportes estruturais e robótica.",
     },
     cad: {
       sectionTitle: "Estúdio Code-CAD Paramétrico ao Vivo",
@@ -326,9 +425,11 @@ export const translations: Record<Locale, TranslationDictionary> = {
       comLabel: "Centro de Massa",
       watertightLabel: "B-Rep Estanque",
       watertightPass: "PASSOU",
-      exportStep: "Exportar STEP",
-      exportStl: "Exportar STL",
-      export3mf: "Exportar 3MF",
+      exportStep: "Modelo STEP",
+      exportStl: "Baixar STL Imprimível",
+      export3mf: "Modelo 3MF",
+      exportHint:
+        "Use Baixar STL Imprimível para fatiar e imprimir na hora. Os botões STEP / 3MF baixam modelos de cabeçalho (rode o script Python localmente para STEP/3MF completos).",
       views: {
         iso: "Iso",
         top: "Topo",
@@ -358,6 +459,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       statusPass: "APROVADO",
       statusCaution: "MARGINAL",
       statusFail: "RISCO",
+      optionalBadge: "Opcional · Para Peças Mecânicas e Robótica",
     },
     slicer: {
       sectionTitle: "Slicer CLI Headless & Análise de Imprimibilidade",
@@ -374,6 +476,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       overhangDefects: "Defeitos de Balanço",
       infillLegend: "Preenchimento Giroide (25%)",
       overhangLegend: "Alerta de Balanço >45°",
+      optionalBadge: "Opcional · Para Pipelines CI Automatizados",
     },
     guide: {
       sectionTitle: "Guia Técnico Profundo: Por Que Esta Stack?",
@@ -398,11 +501,62 @@ export const translations: Record<Locale, TranslationDictionary> = {
       copy: "Copiar",
       copied: "Copiado",
     },
+    examples: {
+      badge: "EXEMPLOS 3D PARA O DIA A DIA",
+      title: "Galeria Paramétrica de Impressão 3D",
+      subtitle:
+        "Ajuste os controles para personalizar peças práticas no celular, tablet ou computador — depois baixe o STL imprimível ou copie o prompt em linguagem simples.",
+      backBtn: "Voltar ao Lab Principal",
+      tabListLabel: "Exemplos 3D gerais",
+      promptTab: "Prompt de IA",
+      pythonTab: "Código Python",
+      promptTitle: "Prompt Simples para IA",
+      viewportTitle: "Prévia 3D Interativa (Arraste para Girar · Zoom com Pinça/Scroll)",
+      wireframe: "Malha",
+      downloadStl: "Baixar STL Imprimível",
+      items: {
+        jar: {
+          title: "1. Pote com Rosca e Tampa Texturizada",
+          desc: "Pote para casa com rosca fácil de imprimir e tampa aderente",
+          prompt:
+            "Crie um pote imprimível em 3D com tampa rosqueável texturizada.\n- Diâmetro externo: {{d}} mm\n- Altura do corpo: {{h}} mm\n- Folga da rosca: 0,35 mm para girar suavemente após impressão FDM\n- Base reta nas duas peças para imprimir sem suportes.\nExporte jar.stl e lid.stl.",
+        },
+        hinge: {
+          title: "2. Dobradiça Articulada Print-in-Place",
+          desc: "Mecanismo de 3 gomos que já sai montado da impressora",
+          prompt:
+            "Crie uma dobradiça print-in-place de 3 gomos pronta para uso ao sair da mesa.\n- Largura total: {{w}} mm\n- Folga de ar no pino: {{c}} mm para não grudar na impressão\n- Ângulo atual de prévia: {{a}}°\nExporte print_in_place_hinge.stl com base reta.",
+        },
+        organizer: {
+          title: "3. Organizador Modular de Cabos",
+          desc: "Suporte com divisórias para cabos, canetas e ferramentas",
+          prompt:
+            "Crie um organizador de cabos e canetas com base reta e zero suportes.\n- Número de divisões: {{s}}\n- Largura total: {{w}} mm\n- Altura das divisórias: {{h}} mm\n- Bordas superiores arredondadas para não enroscar cabos.\nExporte desk_organizer.stl.",
+        },
+      },
+      sliders: {
+        jarDiameter: "Diâmetro Externo",
+        jarHeight: "Altura do Pote",
+        capLift: "Distância da Tampa",
+        hingeAngle: "Ângulo de Abertura",
+        hingeWidth: "Largura da Dobradiça",
+        pinClearance: "Folga Print-in-Place",
+        slotCount: "Quantidade de Divisões",
+        slotUnit: "divisões",
+        orgWidth: "Largura do Organizador",
+        orgHeight: "Altura das Divisórias",
+      },
+    },
+    footer: {
+      title: "Agentic Hardware Lab · Do Zero à Impressão 3D com IA",
+      stack: "build123d · MuJoCo · CalculiX · PrusaSlicer / OrcaSlicer",
+    },
   },
   es: {
     appTitle: "Agentic Hardware Lab",
     appSubtitle: "CAD Mecánico Zero-GUI, Física e Impresión 3D",
     nav: {
+      startHere: "Empieza Aquí",
       architecture: "Mapa del Loop",
       cadStudio: "Code-CAD",
       physicsFea: "Física & FEA",
@@ -445,6 +599,8 @@ export const translations: Record<Locale, TranslationDictionary> = {
       kpiSafetyFactor: "Factor de Seguridad FEM",
       kpiPrintability: "Puerta DFM del Slicer",
       telemetryReturnArc: "Retorno de Telemetría de Manufactura (Etapa 5 → Etapa 1)",
+      advancedPipelineNote:
+        "Para objetos cotidianos solo necesitas las Etapas 1–3. Las Etapas 4–5 (física, estrés FEA y slicer CLI) son opcionales para engranajes, soportes estructurales y robótica.",
     },
     cad: {
       sectionTitle: "Estudio Code-CAD Paramétrico en Vivo",
@@ -460,9 +616,11 @@ export const translations: Record<Locale, TranslationDictionary> = {
       comLabel: "Centro de Masa",
       watertightLabel: "B-Rep Estanco",
       watertightPass: "APROBADO",
-      exportStep: "Exportar STEP",
-      exportStl: "Exportar STL",
-      export3mf: "Exportar 3MF",
+      exportStep: "Plantilla STEP",
+      exportStl: "Descargar STL Imprimible",
+      export3mf: "Plantilla 3MF",
+      exportHint:
+        "Usa Descargar STL Imprimible para laminar e imprimir de inmediato. Los botones STEP / 3MF descargan plantillas de cabecera (ejecuta Python localmente para STEP/3MF completos).",
       views: {
         iso: "Iso",
         top: "Superior",
@@ -492,6 +650,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       statusPass: "APROBADO",
       statusCaution: "MARGINAL",
       statusFail: "RIESGO",
+      optionalBadge: "Opcional · Para Piezas Mecánicas y Robótica",
     },
     slicer: {
       sectionTitle: "Slicer CLI Headless y Analizador de Imprimibilidad",
@@ -508,6 +667,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       overhangDefects: "Defectos de Voladizo",
       infillLegend: "Relleno Giroide (25%)",
       overhangLegend: "Alerta de Voladizo >45°",
+      optionalBadge: "Opcional · Para Pipelines CI Automatizados",
     },
     guide: {
       sectionTitle: "Guía Técnica Profunda: ¿Por Qué Esta Stack?",
@@ -531,6 +691,57 @@ export const translations: Record<Locale, TranslationDictionary> = {
     common: {
       copy: "Copiar",
       copied: "Copiado",
+    },
+    examples: {
+      badge: "EJEMPLOS 3D PARA EL DÍA A DÍA",
+      title: "Galería Paramétrica de Impresión 3D",
+      subtitle:
+        "Ajusta los controles para personalizar piezas prácticas desde tu móvil, tablet u ordenador — y descarga el STL imprimible o copia el prompt sencillo.",
+      backBtn: "Volver al Lab Principal",
+      tabListLabel: "Ejemplos 3D generales",
+      promptTab: "Prompt de IA",
+      pythonTab: "Código Python",
+      promptTitle: "Prompt Sencillo para IA",
+      viewportTitle:
+        "Vista Previa 3D Interactiva (Arrastra para Girar · Pellizca/Scroll para Zoom)",
+      wireframe: "Malla",
+      downloadStl: "Descargar STL Imprimible",
+      items: {
+        jar: {
+          title: "1. Frasco Roscado y Tapa Moleteada",
+          desc: "Frasco cotidiano con rosca imprimible y tapa fácil de agarrar",
+          prompt:
+            "Diseña un frasco imprimible en 3D con tapa roscada moleteada.\n- Diámetro externo: {{d}} mm\n- Altura del cuerpo: {{h}} mm\n- Holgura de la rosca: 0,35 mm para girar suavemente tras impresión FDM\n- Base plana en ambas piezas para imprimir sin soportes.\nExporta jar.stl y lid.stl.",
+        },
+        hinge: {
+          title: "2. Bisagra Articulada Print-in-Place",
+          desc: "Mecanismo de 3 nudillos listo para mover al salir de la impresora",
+          prompt:
+            "Diseña una bisagra print-in-place de 3 nudillos que funcione nada más salir de la cama.\n- Ancho total: {{w}} mm\n- Holgura en el pasador: {{c}} mm para evitar que se peguen\n- Ángulo actual de vista previa: {{a}}°\nExporta print_in_place_hinge.stl con base plana.",
+        },
+        organizer: {
+          title: "3. Organizador Modular de Cables",
+          desc: "Soporte con ranuras para cables, bolígrafos y herramientas",
+          prompt:
+            "Diseña un organizador de cables y bolígrafos con base plana y cero soportes.\n- Número de ranuras: {{s}}\n- Ancho total: {{w}} mm\n- Altura de los divisores: {{h}} mm\n- Bordes superiores redondeados para no enganchar cables.\nExporta desk_organizer.stl.",
+        },
+      },
+      sliders: {
+        jarDiameter: "Diámetro Externo",
+        jarHeight: "Altura del Frasco",
+        capLift: "Elevación de la Tapa",
+        hingeAngle: "Ángulo de Apertura",
+        hingeWidth: "Ancho de la Bisagra",
+        pinClearance: "Holgura Print-in-Place",
+        slotCount: "Cantidad de Ranuras",
+        slotUnit: "ranuras",
+        orgWidth: "Ancho del Organizador",
+        orgHeight: "Altura de Divisores",
+      },
+    },
+    footer: {
+      title: "Agentic Hardware Lab · De Cero a la Impresión 3D con IA",
+      stack: "build123d · MuJoCo · CalculiX · PrusaSlicer / OrcaSlicer",
     },
   },
 };

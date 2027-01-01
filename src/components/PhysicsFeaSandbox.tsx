@@ -298,6 +298,9 @@ export function PhysicsFeaSandbox() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
+            <Badge tone="amber" className="mb-3">
+              {t.physics.optionalBadge}
+            </Badge>
             <h2 className="text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl">
               {t.physics.sectionTitle}
             </h2>

@@ -113,6 +113,65 @@ test.describe("Agentic Hardware Lab E2E & Accessibility", () => {
 
     await page.getByRole("tab", { name: /3\. Modular Desk Cable Organizer/i }).click();
     await expect(page.getByText(/Slot Count/i)).toBeVisible();
+
+    // Verify AI Prompt <-> Python Code toggle and run Axe audit on Examples page
+    await page.getByRole("tab", { name: /Python Code/i }).click();
+    await expect(page.getByText(/examples\/organizer\.py/i)).toBeVisible();
+    await page.getByRole("tab", { name: /AI Prompt/i }).click();
+    const examplesAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(examplesAxe.violations).toEqual([]);
+  });
+
+  test("mobile 390x844 beginner journey has zero horizontal overflow, full PT-BR localization, and passes Axe audit", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { name: /Design & 3D Print Anything with AI/i }),
+    ).toBeVisible();
+
+    const checkNoOverflow = async () => {
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(1);
+    };
+
+    await checkNoOverflow();
+
+    // Switch device setup guides
+    await page.getByRole("tab", { name: /Windows PC/i }).click();
+    await expect(page.getByText(/Windows PowerShell Setup/i)).toBeVisible();
+    await page.getByRole("tab", { name: /^Mac$/i }).click();
+    await expect(page.getByText(/macOS Terminal Setup/i)).toBeVisible();
+    await page.getByRole("tab", { name: /Phone \/ Tablet/i }).click();
+    await checkNoOverflow();
+
+    // Switch starter prompts
+    await page.getByRole("tab", { name: /Phone Stand/i }).click();
+    await expect(page.getByText(/phone_stand\.stl/i)).toBeVisible();
+    await checkNoOverflow();
+
+    // Switch to PT-BR and verify full localization on mobile
+    await page.getByRole("button", { name: "PT-BR" }).click();
+    await expect(page.getByRole("heading", { name: /Crie e Imprima em 3D com IA/i })).toBeVisible();
+    await checkNoOverflow();
+
+    const mobileAxe = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(mobileAxe.violations).toEqual([]);
+
+    // Navigate to 3D Examples in PT-BR on mobile
+    await page.getByRole("button", { name: /Testar Modelos 3D Prontos Agora/i }).click();
+    await expect(
+      page.getByRole("heading", { name: /Galeria Paramétrica de Impressão 3D/i }),
+    ).toBeVisible();
+    await checkNoOverflow();
   });
 
   test("preserves Step 1 Agent Prompt line ordering after switching away and back", async ({

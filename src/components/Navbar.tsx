@@ -17,6 +17,7 @@ export function Navbar({ activePage, onNavigatePage }: NavbarProps) {
   const { locale, setLocale, t } = useTranslation();
 
   const navItems = [
+    { href: "#start-here", label: t.nav.startHere },
     { href: "#architecture", label: t.nav.architecture },
     { href: "#cad-studio", label: t.nav.cadStudio },
     { href: "#physics-fea", label: t.nav.physicsFea },
@@ -27,7 +28,7 @@ export function Navbar({ activePage, onNavigatePage }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#1F2937] bg-[#090D16]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6">
         <button
           type="button"
           onClick={() => onNavigatePage("lab")}
@@ -73,7 +74,7 @@ export function Navbar({ activePage, onNavigatePage }: NavbarProps) {
           </button>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             aria-pressed={activePage === "examples"}

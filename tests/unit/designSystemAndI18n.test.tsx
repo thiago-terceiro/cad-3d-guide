@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { architectureNodes } from "@/data/architectureNodes";
+import { beginnerGuideData } from "@/data/beginnerGuide";
 import { curriculumSteps } from "@/data/curriculumSteps";
 import { techStackGuide } from "@/data/techStackGuide";
 import { Badge } from "@/design-system/Badge";
@@ -71,6 +72,22 @@ describe("data catalogs (architectureNodes, curriculumSteps, techStackGuide)", (
     for (const item of techStackGuide) {
       expect(item.pros.length).toBeGreaterThan(0);
       expect(item.cons.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("validates beginnerGuideData parity across en, pt-BR, and es", () => {
+    for (const locale of ["en", "pt-BR", "es"] as Locale[]) {
+      const data = beginnerGuideData[locale];
+      expect(data.threeSteps).toHaveLength(3);
+      expect(Object.keys(data.devices)).toEqual(["mobile", "windows", "mac"]);
+      for (const dev of Object.values(data.devices)) {
+        expect(dev.steps.length).toBeGreaterThanOrEqual(4);
+        expect(dev.snippet.length).toBeGreaterThan(20);
+      }
+      expect(data.prompts).toHaveLength(3);
+      expect(data.printChecklist).toHaveLength(4);
+      expect(data.glossary).toHaveLength(8);
+      expect(JSON.stringify(data)).not.toContain('""');
     }
   });
 });

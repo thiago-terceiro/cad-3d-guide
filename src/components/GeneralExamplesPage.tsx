@@ -1,4 +1,4 @@
-import { ArrowLeft, Box, Download, Layers, Sparkles } from "lucide-react";
+import { ArrowLeft, Bot, Box, Code2, Download, Layers, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -7,9 +7,11 @@ import { Button } from "@/design-system/Button";
 import { Card } from "@/design-system/Card";
 import { CodeBlock } from "@/design-system/CodeBlock";
 import { Slider } from "@/design-system/Slider";
+import { useTranslation } from "@/i18n/I18nContext";
 import { geometryToAsciiStl } from "@/utils/cadGeometry";
 
 type ExampleId = "jar" | "hinge" | "organizer";
+type ExampleSnippetTab = "prompt" | "python";
 
 function downloadStl(filename: string, group: THREE.Group) {
   const parts: string[] = [];
@@ -34,7 +36,9 @@ function downloadStl(filename: string, group: THREE.Group) {
 }
 
 export function GeneralExamplesPage({ onBack }: { onBack: () => void }) {
+  const { locale, t } = useTranslation();
   const [activeExample, setActiveExample] = useState<ExampleId>("jar");
+  const [snippetTab, setSnippetTab] = useState<ExampleSnippetTab>("prompt");
   const [wireframe, setWireframe] = useState(false);
 
   // Example 1: Threaded Jar & Knurled Cap
@@ -371,65 +375,78 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
     orgHeight,
   ]);
 
+  const aiPrompt = useMemo(() => {
+    if (activeExample === "jar") {
+      return t.examples.items.jar.prompt
+        .replace("{{d}}", String(jarDiameter))
+        .replace("{{h}}", String(jarHeight));
+    }
+    if (activeExample === "hinge") {
+      return t.examples.items.hinge.prompt
+        .replace("{{w}}", String(hingeWidth))
+        .replace("{{c}}", pinClearance.toFixed(2))
+        .replace("{{a}}", String(hingeAngle));
+    }
+    return t.examples.items.organizer.prompt
+      .replace("{{s}}", String(slotCount))
+      .replace("{{w}}", String(orgWidth))
+      .replace("{{h}}", String(orgHeight));
+  }, [
+    activeExample,
+    t,
+    jarDiameter,
+    jarHeight,
+    hingeWidth,
+    pinClearance,
+    hingeAngle,
+    slotCount,
+    orgWidth,
+    orgHeight,
+  ]);
+
   const handleExportStl = () => {
     if (!groupRef.current) return;
     downloadStl(`example_${activeExample}.stl`, groupRef.current);
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <Badge tone="cyan" className="mb-3">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            GENERAL-PURPOSE 3D CAD EXAMPLES
+            {t.examples.badge}
           </Badge>
           <h1 className="text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-4xl">
-            Everyday Parametric 3D Printing Gallery
+            {t.examples.title}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-            Explore three practical, non-aerospace mechanical examples built procedurally in
-            Three.js and paired with ready-to-run build123d Python scripts.
+            {t.examples.subtitle}
           </p>
         </div>
 
         <Button variant="secondary" onClick={onBack}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Hardware Lab
+          {t.examples.backBtn}
         </Button>
       </div>
 
       {/* 3 Example Selector Cards */}
       <div
         role="tablist"
-        aria-label="General 3D CAD examples"
+        aria-label={t.examples.tabListLabel}
         className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
       >
-        {[
-          {
-            id: "jar" as const,
-            title: "1. Threaded Jar & Knurled Cap",
-            desc: "Consumer packaging with helical threads & grip knurling",
-          },
-          {
-            id: "hinge" as const,
-            title: "2. Print-in-Place Articulated Hinge",
-            desc: "Zero-assembly 3-knuckle mechanism with tolerance slider",
-          },
-          {
-            id: "organizer" as const,
-            title: "3. Modular Desk Cable Organizer",
-            desc: "Parametric slotted caddy for cables & hex drivers",
-          },
-        ].map((ex) => {
-          const active = activeExample === ex.id;
+        {(["jar", "hinge", "organizer"] as const).map((id) => {
+          const ex = t.examples.items[id];
+          const active = activeExample === id;
           return (
             <button
-              key={ex.id}
+              key={id}
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveExample(ex.id)}
+              onClick={() => setActiveExample(id)}
               className={`flex min-h-[76px] flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
                 active
                   ? "border-[#22D3EE] bg-[#083344]/80 text-[#F8FAFC]"
@@ -444,13 +461,13 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Parametric Controls + Python Code */}
+        {/* Left: Parametric Controls + AI Prompt / Python Code */}
         <div className="flex flex-col gap-5 lg:col-span-5">
           <Card className="space-y-4 p-5">
             {activeExample === "jar" && (
               <>
                 <Slider
-                  label="Outer Diameter"
+                  label={t.examples.sliders.jarDiameter}
                   value={jarDiameter}
                   min={28}
                   max={72}
@@ -459,7 +476,7 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
                   onChange={setJarDiameter}
                 />
                 <Slider
-                  label="Container Height"
+                  label={t.examples.sliders.jarHeight}
                   value={jarHeight}
                   min={24}
                   max={68}
@@ -468,7 +485,7 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
                   onChange={setJarHeight}
                 />
                 <Slider
-                  label="Exploded Cap Lift"
+                  label={t.examples.sliders.capLift}
                   value={capLift}
                   min={0}
                   max={28}
@@ -483,7 +500,7 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
             {activeExample === "hinge" && (
               <>
                 <Slider
-                  label="Articulation Angle"
+                  label={t.examples.sliders.hingeAngle}
                   value={hingeAngle}
                   min={0}
                   max={150}
@@ -493,7 +510,7 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
                   onChange={setHingeAngle}
                 />
                 <Slider
-                  label="Hinge Width"
+                  label={t.examples.sliders.hingeWidth}
                   value={hingeWidth}
                   min={28}
                   max={70}
@@ -502,7 +519,7 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
                   onChange={setHingeWidth}
                 />
                 <Slider
-                  label="Print-in-Place Clearance"
+                  label={t.examples.sliders.pinClearance}
                   value={pinClearance}
                   min={0.2}
                   max={0.6}
@@ -517,16 +534,16 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
             {activeExample === "organizer" && (
               <>
                 <Slider
-                  label="Slot Count"
+                  label={t.examples.sliders.slotCount}
                   value={slotCount}
                   min={3}
                   max={8}
                   step={1}
-                  unit="slots"
+                  unit={t.examples.sliders.slotUnit}
                   onChange={setSlotCount}
                 />
                 <Slider
-                  label="Organizer Width"
+                  label={t.examples.sliders.orgWidth}
                   value={orgWidth}
                   min={48}
                   max={110}
@@ -535,7 +552,7 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
                   onChange={setOrgWidth}
                 />
                 <Slider
-                  label="Divider Height"
+                  label={t.examples.sliders.orgHeight}
                   value={orgHeight}
                   min={16}
                   max={44}
@@ -548,23 +565,71 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
             )}
           </Card>
 
-          <CodeBlock
-            code={pythonCode}
-            language="python"
-            title={`examples/${activeExample}.py`}
-            maxHeightClass="max-h-[290px]"
-          />
+          <div className="space-y-3">
+            <div
+              role="tablist"
+              aria-label={t.examples.promptTitle}
+              className="flex flex-wrap gap-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={snippetTab === "prompt"}
+                onClick={() => setSnippetTab("prompt")}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3.5 font-mono text-xs font-semibold transition-colors ${
+                  snippetTab === "prompt"
+                    ? "border-[#34D399] bg-[#064E3B] text-[#6EE7B7]"
+                    : "border-[#1F2937] bg-[#090D16] text-[#CBD5E1] hover:border-[#374151]"
+                }`}
+              >
+                <Bot className="h-4 w-4" aria-hidden="true" />
+                {t.examples.promptTab}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={snippetTab === "python"}
+                onClick={() => setSnippetTab("python")}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3.5 font-mono text-xs font-semibold transition-colors ${
+                  snippetTab === "python"
+                    ? "border-[#22D3EE] bg-[#083344] text-[#67E8F9]"
+                    : "border-[#1F2937] bg-[#090D16] text-[#CBD5E1] hover:border-[#374151]"
+                }`}
+              >
+                <Code2 className="h-4 w-4" aria-hidden="true" />
+                {t.examples.pythonTab}
+              </button>
+            </div>
+
+            {snippetTab === "prompt" ? (
+              <CodeBlock
+                key={`${locale}-${activeExample}-prompt`}
+                code={aiPrompt}
+                language="bash"
+                title={t.examples.promptTitle}
+                maxHeightClass="max-h-[290px]"
+              />
+            ) : (
+              <CodeBlock
+                key={`${locale}-${activeExample}-python`}
+                code={pythonCode}
+                language="python"
+                title={`examples/${activeExample}.py`}
+                maxHeightClass="max-h-[290px]"
+              />
+            )}
+          </div>
         </div>
 
         {/* Right: Interactive 3D Viewport */}
         <Card className="flex flex-col overflow-hidden lg:col-span-7" accent="cyan">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2937] bg-[#111827] px-4 py-2.5">
             <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#F8FAFC]">
-              <Box className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
-              <span>Interactive Three.js Viewport (Drag to Orbit · Scroll to Zoom)</span>
+              <Box className="h-4 w-4 shrink-0 text-[#67E8F9]" aria-hidden="true" />
+              <span>{t.examples.viewportTitle}</span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 aria-pressed={wireframe}
@@ -576,11 +641,11 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
                 }`}
               >
                 <Layers className="mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
-                Wireframe
+                {t.examples.wireframe}
               </button>
               <Button variant="primary" onClick={handleExportStl}>
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Export STL
+                {t.examples.downloadStl}
               </Button>
             </div>
           </div>
@@ -588,8 +653,8 @@ export_stl(organizer.part, "build/desk_organizer.stl")`;
           <div
             ref={mountRef}
             role="img"
-            className="h-[420px] w-full bg-[#090D16] sm:h-[480px]"
-            aria-label="Interactive 3D example viewport"
+            className="h-[300px] w-full bg-[#090D16] sm:h-[420px] lg:h-[480px]"
+            aria-label={t.examples.viewportTitle}
           />
         </Card>
       </div>

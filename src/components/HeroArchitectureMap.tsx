@@ -181,11 +181,14 @@ export function HeroArchitectureMap() {
               <Activity className="h-3.5 w-3.5" aria-hidden="true" />
               {t.hero.badge}
             </Badge>
-            <h1 className="text-3xl font-bold tracking-tight text-[#F8FAFC] sm:text-4xl lg:text-5xl">
+            <h2 className="text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
               {t.hero.heading}
-            </h1>
+            </h2>
             <p className="mt-4 text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
               {t.hero.subheading}
+            </p>
+            <p className="mt-3 rounded-lg border border-[#10B981]/30 bg-[#064E3B]/20 px-3.5 py-2 text-xs leading-relaxed text-[#A7F3D0] sm:text-sm">
+              {t.hero.advancedPipelineNote}
             </p>
           </div>
 
@@ -1009,9 +1012,9 @@ export function HeroArchitectureMap() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2937] pb-3">
                   <div className="flex items-center gap-2">
                     <Terminal className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
-                    <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">
+                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">
                       {t.hero.telemetryConsoleTitle}
-                    </h2>
+                    </h3>
                   </div>
                   <Badge tone={telemetryLog.tone}>
                     <span>{telemetryLog.timestamp}</span>
@@ -1022,9 +1025,15 @@ export function HeroArchitectureMap() {
 
                 <p className="mt-3 text-sm font-semibold text-[#F1F5F9]">{telemetryLog.headline}</p>
 
-                <pre className="mt-3 overflow-x-auto rounded-lg border border-[#1F2937] bg-[#0B1120] p-3.5 font-mono text-xs leading-relaxed text-[#E2E8F0]">
-                  <code>{telemetryLog.codeSnippet}</code>
-                </pre>
+                <section
+                  tabIndex={0}
+                  aria-label={t.hero.telemetryConsoleTitle}
+                  className="mt-3 overflow-x-auto rounded-lg border border-[#1F2937] bg-[#0B1120] p-3.5 font-mono text-xs leading-relaxed text-[#E2E8F0]"
+                >
+                  <pre className="m-0">
+                    <code>{telemetryLog.codeSnippet}</code>
+                  </pre>
+                </section>
               </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-[#1F2937] pt-3 font-mono text-xs">
@@ -1055,9 +1064,9 @@ export function HeroArchitectureMap() {
                 <div className="flex items-center justify-between gap-2 border-b border-[#1F2937] pb-3">
                   <div className="flex items-center gap-2">
                     <Cpu className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
-                    <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">
+                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#F8FAFC]">
                       {t.hero.stageInspectorTitle}
-                    </h2>
+                    </h3>
                   </div>
                   <Badge tone={activeInspectorNode.accent}>
                     STAGE 0{activeInspectorNode.stageNumber}
@@ -1086,9 +1095,9 @@ export function HeroArchitectureMap() {
                   })}
                 </div>
 
-                <h3 className="mt-3 text-base font-bold text-[#F8FAFC]">
+                <h4 className="mt-3 text-base font-bold text-[#F8FAFC]">
                   {activeInspectorNode.title}
-                </h3>
+                </h4>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">
                   {activeInspectorNode.summary}
                 </p>

@@ -357,19 +357,20 @@ export_stl(spur_gear.part, "build/spur_gear.stl")`;
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={() => handleExport("step")}>
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.cad.exportStep}
-                </Button>
                 <Button variant="primary" onClick={() => handleExport("stl")}>
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.cad.exportStl}
+                </Button>
+                <Button variant="secondary" onClick={() => handleExport("step")}>
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.cad.exportStep}
                 </Button>
                 <Button variant="secondary" onClick={() => handleExport("3mf")}>
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.cad.export3mf}
                 </Button>
               </div>
+              <p className="w-full text-xs leading-relaxed text-[#94A3B8]">{t.cad.exportHint}</p>
             </div>
           </Card>
         </div>
